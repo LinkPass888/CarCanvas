@@ -20,8 +20,6 @@ struct PhotoCropView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var center = CGPoint(x: 0.5, y: 0.5)
     @State private var zoom: CGFloat = 1
-    @GestureState private var dragOffset = CGSize.zero
-    @GestureState private var pinchScale: CGFloat = 1
     @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var widthInput: String
@@ -120,60 +118,8 @@ struct PhotoCropView: View {
                             .lineLimit(1).minimumScaleFactor(0.8)
                     }
                 }
-                GeometryReader { proxy in
-                    let size = outputPixelSize ?? targetPixelSize
-                    let maxW = max(1, proxy.size.width * 0.86)
-                    let maxH = max(1, proxy.size.height * 0.86)
-                    let fitScale = min(maxW / max(1, size.width), maxH / max(1, size.height))
-                    let baseFrame = CGSize(width: max(1, size.width * fitScale), height: max(1, size.height * fitScale))
-                    let frame = baseFrame
-                    let liveZoom = min(5, max(1, zoom * pinchScale))
-                    let scale = max(baseFrame.width / CGFloat(image.width), baseFrame.height / CGFloat(image.height)) * liveZoom
-                    let scaled = CGSize(width: CGFloat(image.width) * scale, height: CGFloat(image.height) * scale)
-                    let offset = clampedOffset(scaled: scaled, frame: frame, translation: dragOffset)
-                    Color(uiColor: .secondarySystemBackground)
-                        .overlay {
-                            Image(decorative: image, scale: 1)
-                                .resizable()
-                                .frame(width: scaled.width, height: scaled.height)
-                                .offset(x: offset.width, y: offset.height)
-                        }
-                        .overlay {
-                            CropFrameOverlay(frameSize: frame, colorScheme: colorScheme)
-                                .equatable()
-                                .allowsHitTesting(false)
-                        }
-                        .frame(width: proxy.size.width, height: proxy.size.height)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
-                                .allowsHitTesting(false)
-                        }
-                        .contentShape(Rectangle())
-                        .simultaneousGesture(MagnifyGesture()
-                            .updating($pinchScale) { value, state, _ in state = value.magnification }
-                            .onEnded { value in
-                                zoom = min(5, max(1, zoom * value.magnification))
-                                let newScale = max(baseFrame.width / CGFloat(image.width),
-                                                   baseFrame.height / CGFloat(image.height)) * zoom
-                                let newScaled = CGSize(width: CGFloat(image.width) * newScale,
-                                                       height: CGFloat(image.height) * newScale)
-                                let offset = clampedOffset(scaled: newScaled, frame: frame, translation: .zero)
-                                center = CGPoint(x: 0.5 - offset.width / newScaled.width,
-                                                 y: 0.5 - offset.height / newScaled.height)
-                            }, including: isSaving ? .none : .all)
-                        .simultaneousGesture(TapGesture(count: 2).onEnded {
-                            zoom = 1; center = CGPoint(x: 0.5, y: 0.5)
-                        }, including: isSaving ? .none : .all)
-                        .gesture(DragGesture(minimumDistance: 1)
-                            .updating($dragOffset) { value, state, _ in state = value.translation }
-                            .onEnded { value in
-                                let offset = clampedOffset(scaled: scaled, frame: frame, translation: value.translation)
-                                center = CGPoint(x: 0.5 - offset.width / scaled.width,
-                                                 y: 0.5 - offset.height / scaled.height)
-                            }, including: isSaving ? .none : .all)
-                }
+                CropCanvasView(image: image, size: outputPixelSize ?? targetPixelSize,
+                               isSaving: isSaving, center: $center, zoom: $zoom)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L("CROP_RATIOS")).font(.caption).foregroundStyle(.secondary)
                     HStack(spacing: 8) {
@@ -239,7 +185,8 @@ struct PhotoCropView: View {
         }.buttonStyle(.plain)
     }
 
-    private func clampedOffset(scaled: CGSize, frame: CGSize, translation: CGSize) -> CGSize {
+    fileprivate static func clampedOffset(center: CGPoint, scaled: CGSize, frame: CGSize,
+                                          translation: CGSize) -> CGSize {
         let limitX = max(0, (scaled.width - frame.width) / 2)
         let limitY = max(0, (scaled.height - frame.height) / 2)
         return CGSize(width: min(limitX, max(-limitX, (0.5 - center.x) * scaled.width + translation.width)),
@@ -271,7 +218,7 @@ struct PhotoCropView: View {
         let size = cropSize.cgSize
         let scale = max(size.width / CGFloat(image.width), size.height / CGFloat(image.height)) * zoom
         let scaled = CGSize(width: CGFloat(image.width) * scale, height: CGFloat(image.height) * scale)
-        let offset = clampedOffset(scaled: scaled, frame: size, translation: .zero)
+        let offset = Self.clampedOffset(center: center, scaled: scaled, frame: size, translation: .zero)
         let cropCenter = CGPoint(x: 0.5 - offset.width / scaled.width,
                                  y: 0.5 - offset.height / scaled.height)
         let savedSize = usesCustomSize ? cropSize : nil
@@ -284,6 +231,79 @@ struct PhotoCropView: View {
                 dismiss()
             } catch { errorMessage = error.localizedDescription }
             isSaving = false
+        }
+    }
+}
+
+/// Isolated so drag/pinch gesture state only re-renders the canvas, not the
+/// whole crop page; the photo moves by layer transform, never by relayout.
+private struct CropCanvasView: View {
+    let image: CGImage
+    let size: CGSize
+    let isSaving: Bool
+    @Binding var center: CGPoint
+    @Binding var zoom: CGFloat
+    @Environment(\.colorScheme) private var colorScheme
+    @GestureState private var dragOffset = CGSize.zero
+    @GestureState private var pinchScale: CGFloat = 1
+
+    var body: some View {
+        GeometryReader { proxy in
+            let maxW = max(1, proxy.size.width * 0.86)
+            let maxH = max(1, proxy.size.height * 0.86)
+            let fitScale = min(maxW / max(1, size.width), maxH / max(1, size.height))
+            let frame = CGSize(width: max(1, size.width * fitScale), height: max(1, size.height * fitScale))
+            let liveZoom = min(5, max(1, zoom * pinchScale))
+            let baseScale = max(frame.width / CGFloat(image.width), frame.height / CGFloat(image.height))
+            let baseScaled = CGSize(width: CGFloat(image.width) * baseScale,
+                                    height: CGFloat(image.height) * baseScale)
+            let scaled = CGSize(width: baseScaled.width * liveZoom, height: baseScaled.height * liveZoom)
+            let offset = PhotoCropView.clampedOffset(center: center, scaled: scaled, frame: frame,
+                                                     translation: dragOffset)
+            Color(uiColor: .secondarySystemBackground)
+                .overlay {
+                    Image(decorative: image, scale: 1)
+                        .resizable()
+                        .frame(width: baseScaled.width, height: baseScaled.height)
+                        .drawingGroup()
+                        .scaleEffect(liveZoom)
+                        .offset(x: offset.width, y: offset.height)
+                }
+                .overlay {
+                    CropFrameOverlay(frameSize: frame, colorScheme: colorScheme)
+                        .equatable()
+                        .allowsHitTesting(false)
+                }
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                        .allowsHitTesting(false)
+                }
+                .contentShape(Rectangle())
+                .simultaneousGesture(MagnifyGesture()
+                    .updating($pinchScale) { value, state, _ in state = value.magnification }
+                    .onEnded { value in
+                        zoom = min(5, max(1, zoom * value.magnification))
+                        let newScaled = CGSize(width: baseScaled.width * zoom,
+                                               height: baseScaled.height * zoom)
+                        let offset = PhotoCropView.clampedOffset(center: center, scaled: newScaled,
+                                                                 frame: frame, translation: .zero)
+                        center = CGPoint(x: 0.5 - offset.width / newScaled.width,
+                                         y: 0.5 - offset.height / newScaled.height)
+                    }, including: isSaving ? .none : .all)
+                .simultaneousGesture(TapGesture(count: 2).onEnded {
+                    zoom = 1; center = CGPoint(x: 0.5, y: 0.5)
+                }, including: isSaving ? .none : .all)
+                .gesture(DragGesture(minimumDistance: 1)
+                    .updating($dragOffset) { value, state, _ in state = value.translation }
+                    .onEnded { value in
+                        let offset = PhotoCropView.clampedOffset(center: center, scaled: scaled,
+                                                                 frame: frame, translation: value.translation)
+                        center = CGPoint(x: 0.5 - offset.width / scaled.width,
+                                         y: 0.5 - offset.height / scaled.height)
+                    }, including: isSaving ? .none : .all)
         }
     }
 }
