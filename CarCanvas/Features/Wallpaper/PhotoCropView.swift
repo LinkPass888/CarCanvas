@@ -163,7 +163,7 @@ struct PhotoCropView: View {
                     Button(L("COMMON_OK")) { focusedDimension = nil }
                 }
             }
-            .interactiveDismissDisabled(isSaving)
+            .interactiveDismissDisabled(true) // pan-down on the photo must not pull the sheet
             .alert(L("COMMON_ERROR"), isPresented: Binding(get: { errorMessage != nil }, set: {
                 if !$0 { errorMessage = nil }
             })) {
