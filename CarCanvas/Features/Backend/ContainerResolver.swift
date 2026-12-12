@@ -207,6 +207,12 @@ final class ContainerResolver {
             return targets
         }
         CCLog.info("cache files accepted: \(files.count) (route: \(route))")
+        // Read-only: list every accepted filename once per resolution. The
+        // pairing record names only two wallpapers per vehicle, so the real
+        // names are what tells whether the rest can be attributed at all.
+        for target in files {
+            CCLog.info("cache file: \(target.fileName) (\(target.byteCount) bytes)")
+        }
         // An identified container with an empty/missing fixed cache remains
         // usable for explicit cleanup. Creation/apply still check their inputs.
         return Resolved(containerPath: container, cacheDirectory: cacheDirectory, files: files)
