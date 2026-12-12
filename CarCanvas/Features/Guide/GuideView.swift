@@ -28,9 +28,6 @@ struct GuideView: View {
                                 Text(step.body).font(.footnote).foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
-                            Spacer(minLength: 0)
-                            Text("\(step.id + 1)")
-                                .font(.caption2.weight(.bold)).foregroundStyle(.tertiary)
                         }
                         .padding(14)
                         .background(Color(uiColor: .secondarySystemGroupedBackground),
