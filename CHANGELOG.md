@@ -13,6 +13,8 @@
 - **Redrawn icon.** Same background, redrawn car front, in light and dark versions.
 - **Crop layout.** A tighter top section gives the crop area more room, and all 8 ratio options fit in two rows without scrolling.
 
+Thanks to hotd0g.
+
 ## 2.1.2 — build 7
 
 ### Changed
