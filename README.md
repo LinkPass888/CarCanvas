@@ -14,7 +14,7 @@ Replace CarPlay wallpapers with your own photos, with original-cache backup and 
 
 ## Requirements
 
-- iOS **16.0–27.3 RC** (16.x untested); later versions are untested but not blocked.
+- iOS **16.0–27.3 RC**; later versions are not blocked.
 - Sign the unsigned IPA with a tool that preserves App Groups, such as SideStore, AltStore or Impactor.
 
 ## Install
