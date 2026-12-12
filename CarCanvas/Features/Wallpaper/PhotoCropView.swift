@@ -244,8 +244,8 @@ private struct CropCanvasView: View {
     @Binding var center: CGPoint
     @Binding var zoom: CGFloat
     @Environment(\.colorScheme) private var colorScheme
-    @GestureState private var dragOffset = CGSize.zero
-    @GestureState private var pinchScale: CGFloat = 1
+    @State private var dragOffset = CGSize.zero
+    @State private var pinchScale: CGFloat = 1
 
     var body: some View {
         GeometryReader { proxy in
@@ -281,29 +281,107 @@ private struct CropCanvasView: View {
                         .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
                         .allowsHitTesting(false)
                 }
-                .contentShape(Rectangle())
-                .simultaneousGesture(MagnifyGesture()
-                    .updating($pinchScale) { value, state, _ in state = value.magnification }
-                    .onEnded { value in
-                        zoom = min(5, max(1, zoom * value.magnification))
-                        let newScaled = CGSize(width: baseScaled.width * zoom,
-                                               height: baseScaled.height * zoom)
-                        let offset = PhotoCropView.clampedOffset(center: center, scaled: newScaled,
-                                                                 frame: frame, translation: .zero)
-                        center = CGPoint(x: 0.5 - offset.width / newScaled.width,
-                                         y: 0.5 - offset.height / newScaled.height)
-                    }, including: isSaving ? .none : .all)
-                .simultaneousGesture(TapGesture(count: 2).onEnded {
-                    zoom = 1; center = CGPoint(x: 0.5, y: 0.5)
-                }, including: isSaving ? .none : .all)
-                .gesture(DragGesture(minimumDistance: 1)
-                    .updating($dragOffset) { value, state, _ in state = value.translation }
-                    .onEnded { value in
-                        let offset = PhotoCropView.clampedOffset(center: center, scaled: scaled,
-                                                                 frame: frame, translation: value.translation)
-                        center = CGPoint(x: 0.5 - offset.width / scaled.width,
-                                         y: 0.5 - offset.height / scaled.height)
-                    }, including: isSaving ? .none : .all)
+                .overlay {
+                    CropGestureCapture(
+                        isEnabled: !isSaving,
+                        onPanChanged: { dragOffset = $0 },
+                        onPanEnded: { translation in
+                            let offset = PhotoCropView.clampedOffset(center: center, scaled: scaled,
+                                                                     frame: frame, translation: translation)
+                            center = CGPoint(x: 0.5 - offset.width / scaled.width,
+                                             y: 0.5 - offset.height / scaled.height)
+                            dragOffset = .zero
+                        },
+                        onPinchChanged: { pinchScale = $0 },
+                        onPinchEnded: { magnification in
+                            zoom = min(5, max(1, zoom * magnification))
+                            let newScaled = CGSize(width: baseScaled.width * zoom,
+                                                   height: baseScaled.height * zoom)
+                            let offset = PhotoCropView.clampedOffset(center: center, scaled: newScaled,
+                                                                     frame: frame, translation: .zero)
+                            center = CGPoint(x: 0.5 - offset.width / newScaled.width,
+                                             y: 0.5 - offset.height / newScaled.height)
+                            pinchScale = 1
+                        },
+                        onDoubleTap: {
+                            zoom = 1; center = CGPoint(x: 0.5, y: 0.5)
+                        })
+                }
+        }
+    }
+}
+
+/// UIKit pan/pinch recognizers: SwiftUI's DragGesture combined with a
+/// simultaneous MagnifyGesture defers live updates until touch-up, so the
+/// photo only moved on release. UIKit recognizers track the finger live.
+private struct CropGestureCapture: UIViewRepresentable {
+    var isEnabled: Bool
+    var onPanChanged: (CGSize) -> Void
+    var onPanEnded: (CGSize) -> Void
+    var onPinchChanged: (CGFloat) -> Void
+    var onPinchEnded: (CGFloat) -> Void
+    var onDoubleTap: () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .clear
+        let coordinator = context.coordinator
+        let pan = UIPanGestureRecognizer(target: coordinator, action: #selector(Coordinator.handlePan(_:)))
+        let pinch = UIPinchGestureRecognizer(target: coordinator, action: #selector(Coordinator.handlePinch(_:)))
+        let tap = UITapGestureRecognizer(target: coordinator, action: #selector(Coordinator.handleTap(_:)))
+        tap.numberOfTapsRequired = 2
+        pan.delegate = coordinator
+        pinch.delegate = coordinator
+        view.addGestureRecognizer(pan)
+        view.addGestureRecognizer(pinch)
+        view.addGestureRecognizer(tap)
+        coordinator.recognizers = [pan, pinch, tap]
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        let coordinator = context.coordinator
+        coordinator.onPanChanged = onPanChanged
+        coordinator.onPanEnded = onPanEnded
+        coordinator.onPinchChanged = onPinchChanged
+        coordinator.onPinchEnded = onPinchEnded
+        coordinator.onDoubleTap = onDoubleTap
+        coordinator.recognizers.forEach { $0.isEnabled = isEnabled }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var recognizers: [UIGestureRecognizer] = []
+        var onPanChanged: ((CGSize) -> Void)?
+        var onPanEnded: ((CGSize) -> Void)?
+        var onPinchChanged: ((CGFloat) -> Void)?
+        var onPinchEnded: ((CGFloat) -> Void)?
+        var onDoubleTap: (() -> Void)?
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                               shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+
+        @objc func handlePan(_ recognizer: UIPanGestureRecognizer) {
+            let translation = recognizer.translation(in: recognizer.view)
+            let size = CGSize(width: translation.x, height: translation.y)
+            switch recognizer.state {
+            case .changed: onPanChanged?(size)
+            case .ended, .cancelled, .failed: onPanEnded?(size)
+            default: break
+            }
+        }
+
+        @objc func handlePinch(_ recognizer: UIPinchGestureRecognizer) {
+            switch recognizer.state {
+            case .changed: onPinchChanged?(recognizer.scale)
+            case .ended, .cancelled, .failed: onPinchEnded?(recognizer.scale)
+            default: break
+            }
+        }
+
+        @objc func handleTap(_ recognizer: UITapGestureRecognizer) {
+            if recognizer.state == .ended { onDoubleTap?() }
         }
     }
 }
