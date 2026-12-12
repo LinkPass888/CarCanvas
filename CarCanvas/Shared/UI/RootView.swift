@@ -11,8 +11,9 @@ struct RootView: View {
                 .tabItem { Label(L("ROOT_CARPLAY"), systemImage: "car.fill") }
 
             NavigationStack { SettingsView() }
-                .tabItem { Label(L("ROOT_SETTINGS"), systemImage: "gearshape") }
+                .tabItem { Label(L("ROOT_SETTINGS"), systemImage: "gearshape.fill") }
         }
+        .tint(Color(red: 0.05, green: 0.42, blue: 0.86))
         .sheet(isPresented: $showGuide) {
             GuideView()
                 .environmentObject(settings)

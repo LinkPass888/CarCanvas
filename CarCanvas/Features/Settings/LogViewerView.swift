@@ -20,15 +20,17 @@ struct LogViewerView: View {
             .navigationTitle(L("SETTINGS_LOG_TITLE"))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button(L("SETTINGS_LOG_REFRESH")) { text = CCLog.snapshot() }
+                    Button { text = CCLog.snapshot() } label: { Label(L("SETTINGS_LOG_REFRESH"), systemImage: "arrow.clockwise") }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 12) {
-                        Button(L("SETTINGS_LOG_CLEAR")) {
+                        Button(role: .destructive) {
                             CCLog.clear()
                             text = ""
+                        } label: {
+                            Label(L("SETTINGS_LOG_CLEAR"), systemImage: "trash")
                         }
-                        Button(didCopy ? L("SETTINGS_LOG_COPIED") : L("SETTINGS_LOG_COPY")) {
+                        Button {
                             let latest = CCLog.snapshot()
                             text = latest
                             UIPasteboard.general.string = latest
@@ -36,6 +38,9 @@ struct LogViewerView: View {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
                                 didCopy = false
                             }
+                        } label: {
+                            Label(didCopy ? L("SETTINGS_LOG_COPIED") : L("SETTINGS_LOG_COPY"),
+                                  systemImage: didCopy ? "checkmark" : "doc.on.doc")
                         }
                         Button(L("COMMON_CLOSE")) { dismiss() }
                     }

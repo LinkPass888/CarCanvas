@@ -30,6 +30,9 @@ targets:
     type: application
     platform: iOS
     sources:
+      # Liquid Glass icon (Icon Composer bundle); ASSETCATALOG_COMPILER_APPICON_NAME
+      # below points at it by name.
+      - path: AppIcon.icon
       # .lproj resources are deliberately excluded here. The build script
       # injects them into the .app after compilation, which keeps xcodegen
       # from synthesising variant groups.

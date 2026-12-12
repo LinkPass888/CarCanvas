@@ -107,6 +107,9 @@ struct PhotoCropView: View {
                     .multilineTextAlignment(.center)
                     .textFieldStyle(.roundedBorder)
                     .disabled(isSaving)
+                    .padding(12)
+                    .background(Color(uiColor: .secondarySystemGroupedBackground),
+                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     Text(L("CROP_SIZE_HINT")).font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if outputPixelSize == nil {
@@ -155,8 +158,8 @@ struct PhotoCropView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L("CROP_RATIOS")).font(.caption).foregroundStyle(.secondary)
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack {
-                            Button(L("CROP_SYSTEM_SIZE")) {
+                        HStack(spacing: 8) {
+                            ratioChip(L("CROP_SYSTEM_SIZE"), selected: !usesCustomSize) {
                                 focusedDimension = nil
                                 let systemWidth = Int(targetPixelSize.width)
                                 let systemHeight = Int(targetPixelSize.height)
@@ -165,16 +168,17 @@ struct PhotoCropView: View {
                                 usesCustomSize = false
                                 referenceEdge = max(1, max(systemWidth, systemHeight))
                             }
-                            .tint(usesCustomSize ? .secondary : .accentColor)
                             ForEach(Self.ratios.indices, id: \.self) { index in
-                                Button(Self.ratios[index].0) { selectRatio(index) }
-                                    .tint(isMatchingRatio(index) ? .accentColor : .secondary)
+                                ratioChip(Self.ratios[index].0, selected: isMatchingRatio(index)) {
+                                    selectRatio(index)
+                                }
                             }
-                        }.buttonStyle(.bordered).controlSize(.small)
-                    }.frame(height: 44)
+                        }.padding(.vertical, 2)
+                    }.frame(height: 40)
                 }.disabled(isSaving)
             }
             .padding(20)
+            .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle(L("CROP_TITLE"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -196,6 +200,17 @@ struct PhotoCropView: View {
                 Button(L("COMMON_OK")) { errorMessage = nil }
             } message: { Text(errorMessage ?? "") }
         }
+    }
+
+    private func ratioChip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.footnote.weight(selected ? .semibold : .regular))
+                .foregroundStyle(selected ? Color.white : Color.primary)
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .background(selected ? Color.accentColor : Color(uiColor: .tertiarySystemFill),
+                            in: Capsule())
+        }.buttonStyle(.plain)
     }
 
     private func clampedOffset(scaled: CGSize, frame: CGSize, translation: CGSize) -> CGSize {

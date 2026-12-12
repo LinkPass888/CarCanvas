@@ -87,10 +87,22 @@ struct CarPlayBrowserView: View {
                             }
                         }
                     } label: {
-                        HStack(spacing: 6) {
-                            Text(selectedDevice?.name ?? L("VEHICLE_MENU")).lineLimit(1)
-                            Image(systemName: "chevron.down").font(.caption)
-                        }.font(.body).frame(height: 28)
+                        HStack(spacing: 10) {
+                            Image(systemName: "car.fill")
+                                .font(.body).foregroundStyle(Color.accentColor)
+                                .frame(width: 32, height: 32)
+                                .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(L("VEHICLE_MENU")).font(.caption).foregroundStyle(.secondary)
+                                Text(selectedDevice?.name ?? L("VEHICLE_MENU"))
+                                    .font(.body.weight(.medium)).lineLimit(1)
+                            }
+                            Spacer(minLength: 0)
+                            if store.devices.count > 1 {
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        }.frame(minHeight: 40)
                     }
                     .disabled(store.devices.count <= 1 || edits.isWorking || store.isLoading || isPreparingCrop
                               || showPhotoPicker || preparedCrop != nil || cropSelection != nil)
@@ -101,24 +113,36 @@ struct CarPlayBrowserView: View {
                 if let loadError = edits.loadError { Text(loadError).font(.caption).foregroundStyle(.red) }
                 if !store.isLoading {
                     if let deviceError = store.deviceError {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(L("VEHICLE_RECORDS_UNAVAILABLE") + " " + deviceError)
-                            Text(L("VEHICLE_UNKNOWN_OWNER"))
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(L("VEHICLE_RECORDS_UNAVAILABLE") + " " + deviceError)
+                                Text(L("VEHICLE_UNKNOWN_OWNER"))
+                            }
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle.fill")
                         }.font(.caption).foregroundStyle(.red)
                     } else if hasSharedCache {
-                        Text(L("VEHICLE_SHARED_CACHE")).font(.caption).foregroundStyle(.secondary)
+                        Label(L("VEHICLE_SHARED_CACHE"), systemImage: "info.circle")
+                            .font(.caption).foregroundStyle(.secondary)
                     } else if displayedTargets.isEmpty {
-                        Text(L("BROWSER_WALLPAPER_CACHE_EMPTY")).foregroundStyle(.secondary)
+                        VStack(spacing: 10) {
+                            Image(systemName: "photo.on.rectangle.angled")
+                                .font(.system(size: 34)).foregroundStyle(.tertiary)
+                            Text(L("BROWSER_WALLPAPER_CACHE_EMPTY"))
+                                .multilineTextAlignment(.center).foregroundStyle(.secondary)
+                        }.frame(maxWidth: .infinity).padding(.vertical, 18)
                     }
                 }
                 ForEach(displayedTargets) { target in
                     CacheTargetRow(target: target, image: preview(for: target), byteCount: byteCount(for: target),
                                    pixelSize: pixelSize(for: target), status: status(for: target),
                                    ownerLabel: ownerLabel(for: target.fileName),
+                                   statusIsPending: hasPending(target),
                                    canPick: canPick(target), canRestore: canRestore(target),
                                    canClear: hasPending(target) && edits.isReady && !edits.isWorking && !isPreparingCrop,
                                    onPick: { pick(target) }, onRestore: { restore(target) },
                                    onClear: { clear(target) })
+                    .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
                 }
                 if edits.isWorking || isPreparingCrop { ProgressView(L("COMMON_PLEASE_WAIT")) }
             } header: {
@@ -133,15 +157,21 @@ struct CarPlayBrowserView: View {
                     Text(L("HISTORY_BACKUP_EMPTY")).foregroundStyle(.secondary)
                 }
                 ForEach(currentBackups) { backup in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(backup.cacheFileName).font(.caption2.monospaced())
-                        HStack {
-                            Text(backup.createdAt.formatted())
-                            Spacer()
-                            Text(ByteCountFormatter.string(fromByteCount: Int64(backup.byteCount), countStyle: .file))
-                        }.font(.caption).foregroundStyle(.secondary)
-                        Text(backupSourceLabel(backup)).font(.caption).foregroundStyle(.secondary)
-                    }
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: "clock.arrow.circlepath")
+                            .foregroundStyle(Color.accentColor)
+                            .frame(width: 30, height: 30)
+                            .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(backup.cacheFileName)
+                                .font(.caption.monospaced()).lineLimit(1).truncationMode(.middle)
+                            Text(backup.createdAt.formatted() + " · " + backupSourceLabel(backup))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 8)
+                        Text(ByteCountFormatter.string(fromByteCount: Int64(backup.byteCount), countStyle: .file))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }.padding(.vertical, 2)
                 }
                 if !currentBackupFailures.isEmpty {
                     Text(LF("HISTORY_BACKUP_FAILED", currentBackupFailures.joined(separator: ", ")))
@@ -333,7 +363,8 @@ struct CarPlayBrowserView: View {
     }
 }
 
-/// Fixed-size, left-aligned photo; the remaining width is not an image slot.
+/// Full-width wallpaper preview card; tapping the preview picks a photo,
+/// restore / clear stay as explicit buttons under it.
 @MainActor
 private struct CacheTargetRow: View {
     let target: WallpaperTarget
@@ -342,6 +373,7 @@ private struct CacheTargetRow: View {
     let pixelSize: CGSize?
     let status: String?
     let ownerLabel: String?
+    let statusIsPending: Bool
     let canPick: Bool
     let canRestore: Bool
     let canClear: Bool
@@ -351,43 +383,88 @@ private struct CacheTargetRow: View {
 
     var body: some View {
         let previewImage = image
-        VStack(alignment: .leading, spacing: 6) {
-            Text(target.fileName).font(.caption2.monospaced()).textSelection(.enabled)
-            HStack(spacing: 12) {
-                Button(action: onPick) {
-                    Group {
-                        if let previewImage {
-                            Image(decorative: previewImage, scale: 1).resizable().scaledToFit()
-                                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 8))
-                        } else {
-                            VStack(spacing: 4) {
-                                Image(systemName: "photo.badge.exclamationmark")
-                                Text(L("BROWSER_PREVIEW_FAILED")).font(.caption2)
-                            }.foregroundStyle(.secondary)
-                        }
-                    }
-                    .frame(width: 144, height: 80, alignment: .leading)
-                    .background {
-                        if previewImage == nil {
-                            RoundedRectangle(cornerRadius: 8).fill(Color(uiColor: .tertiarySystemFill))
-                        }
+        VStack(alignment: .leading, spacing: 10) {
+            Button(action: onPick) {
+                Color(uiColor: .tertiarySystemFill)
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .frame(maxWidth: .infinity)
+                .overlay {
+                    if let previewImage {
+                        Image(decorative: previewImage, scale: 1)
+                            .resizable().scaledToFill()
+                    } else {
+                        VStack(spacing: 6) {
+                            Image(systemName: "photo.badge.exclamationmark")
+                                .font(.title3)
+                            Text(L("BROWSER_PREVIEW_FAILED")).font(.caption)
+                        }.foregroundStyle(.secondary)
                     }
                 }
-                .buttonStyle(.plain).disabled(!canPick)
-                .accessibilityLabel(LF("CACHE_EDIT_PICK_FILE", target.fileName))
-                Spacer(minLength: 0)
-                VStack(alignment: .trailing, spacing: 6) {
-                    Button(L("WALLPAPER_RESTORE"), action: onRestore).disabled(!canRestore)
-                    Button(L("CACHE_EDIT_CLEAR"), action: onClear).disabled(!canClear)
-                }.buttonStyle(.bordered).font(.footnote)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                }
+                .overlay(alignment: .topLeading) {
+                    if let status {
+                        Text(status)
+                            .font(.caption2.weight(.semibold)).foregroundStyle(.white)
+                            .padding(.horizontal, 8).padding(.vertical, 4)
+                            .background(statusIsPending ? Color.orange : Color.green, in: Capsule())
+                            .padding(8)
+                    }
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    if canPick {
+                        Image(systemName: "photo.on.rectangle")
+                            .font(.footnote.weight(.semibold)).foregroundStyle(.white)
+                            .frame(width: 32, height: 32)
+                            .background(.black.opacity(0.45), in: Circle())
+                            .padding(8)
+                    }
+                }
+                .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
+            .buttonStyle(.plain).disabled(!canPick)
+            .accessibilityLabel(LF("CACHE_EDIT_PICK_FILE", target.fileName))
+
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(ByteCountFormatter.string(fromByteCount: Int64(byteCount), countStyle: .file))
-                Text(pixelSize.map { "\(Int($0.width)) × \(Int($0.height))" } ?? "—")
-                if let ownerLabel { Text(ownerLabel).font(.caption) }
-                if let status { Text(status).font(.caption) }
-            }.font(.caption2).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(target.fileName)
+                        .font(.caption.monospaced()).lineLimit(1).truncationMode(.middle)
+                        .textSelection(.enabled)
+                    if let ownerLabel {
+                        Label(ownerLabel, systemImage: "car.fill")
+                            .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 8)
+                Text(metaText).font(.caption2).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.trailing)
+            }
+
+            HStack(spacing: 10) {
+                Button(action: onPick) {
+                    Label(L("BROWSER_REPLACE"), systemImage: "photo.on.rectangle")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent).disabled(!canPick)
+                Button(action: onRestore) {
+                    Label(L("WALLPAPER_RESTORE"), systemImage: "arrow.uturn.backward")
+                }
+                .buttonStyle(.bordered).disabled(!canRestore)
+                Button(action: onClear) {
+                    Label(L("CACHE_EDIT_CLEAR"), systemImage: "xmark")
+                }
+                .buttonStyle(.bordered).disabled(!canClear)
+            }.font(.footnote)
         }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var metaText: String {
+        let size = pixelSize.map { "\(Int($0.width)) × \(Int($0.height))" } ?? "—"
+        let bytes = ByteCountFormatter.string(fromByteCount: Int64(byteCount), countStyle: .file)
+        return size + "\n" + bytes
     }
 }
 

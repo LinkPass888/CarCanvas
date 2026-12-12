@@ -20,58 +20,81 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-
-            Section(L("SETTINGS_SECTION_GUIDE")) {
-                Button(L("SETTINGS_GUIDE")) { showGuide = true }
-                Text(L("SETTINGS_GUIDE_SUBTITLE")).font(.caption).foregroundStyle(.secondary)
+            Section {
+                Button { showGuide = true } label: {
+                    Label(L("SETTINGS_GUIDE"), systemImage: "book.pages")
+                }
+            } header: {
+                Text(L("SETTINGS_SECTION_GUIDE"))
+            } footer: {
+                Text(L("SETTINGS_GUIDE_SUBTITLE"))
             }
 
-            Section(L("SETTINGS_SECTION_CPBITMAP")) {
-                Picker(L("SETTINGS_CHANNEL_ORDER"), selection: $settings.channelOrder) {
+            Section {
+                Picker(selection: $settings.channelOrder) {
                     ForEach(CPBitmapTemplate.ChannelOrder.allCases) { order in
                         Text(order.label).tag(order)
                     }
+                } label: {
+                    Label(L("SETTINGS_CHANNEL_ORDER"), systemImage: "paintpalette")
                 }
+            } header: {
+                Text(L("SETTINGS_SECTION_CPBITMAP"))
+            } footer: {
                 Text(L("SETTINGS_CHANNEL_ORDER_FOOTER"))
-                    .font(.caption).foregroundStyle(.secondary)
             }
 
             Section(L("SETTINGS_SECTION_ABOUT")) {
-                LabeledContent("Version", value: appVersion)
+                LabeledContent {
+                    Text(appVersion).foregroundStyle(.secondary)
+                } label: {
+                    Label("Version", systemImage: "info.circle")
+                }
                 LabeledContent("Bundle", value: Bundle.main.bundleIdentifier ?? "-")
+                    .font(.caption)
                 LabeledContent("App Group", value: WQAccess.shared.appGroupIdentifier ?? "NONE")
+                    .font(.caption)
                 if entitledGroups.isEmpty {
-                    Text(L("SETTINGS_APP_GROUP_NONE"))
+                    Label(L("SETTINGS_APP_GROUP_NONE"), systemImage: "exclamationmark.triangle.fill")
                         .font(.caption).foregroundStyle(.orange)
                 }
             }
 
-            Section(L("SETTINGS_SECTION_DEVELOPER")) {
-                Link(L("SETTINGS_CHANNEL_TELEGRAM"),
-                     destination: URL(string: "https://t.me/linkpass666")!)
-                Text(L("SETTINGS_CHANNEL_TELEGRAM_SUBTITLE"))
-                    .font(.caption).foregroundStyle(.secondary)
-                Link(L("SETTINGS_DONATE"),
-                     destination: URL(string: "https://afdian.com/a/linkpass")!)
-                Text(L("SETTINGS_DONATE_SUBTITLE"))
-                    .font(.caption).foregroundStyle(.secondary)
+            Section {
+                Link(destination: URL(string: "https://t.me/linkpass666")!) {
+                    Label(L("SETTINGS_CHANNEL_TELEGRAM"), systemImage: "paperplane")
+                }
+                Link(destination: URL(string: "https://afdian.com/a/linkpass")!) {
+                    Label(L("SETTINGS_DONATE"), systemImage: "heart")
+                }
+            } header: {
+                Text(L("SETTINGS_SECTION_DEVELOPER"))
+            } footer: {
+                Text(L("SETTINGS_CHANNEL_TELEGRAM_SUBTITLE") + " · " + L("SETTINGS_DONATE_SUBTITLE"))
             }
 
             Section(L("SETTINGS_SECTION_CREDITS")) {
-                Link("Dcsyhi / CarCanvas", destination: URL(string: "https://github.com/Dcsyhi1998/CarCanvas")!)
+                Link(destination: URL(string: "https://github.com/Dcsyhi1998/CarCanvas")!) {
+                    Label("Dcsyhi / CarCanvas", systemImage: "link")
+                }
             }
 
             Section {
-                Button(L("WALLPAPER_CLEAR_SAVED_DATA"), role: .destructive) { showClear = true }
-                    .disabled(isClearing || edits.isWorking)
-                Text(L("SETTINGS_CACHE_CLEAR_FOOTER"))
-                    .font(.caption).foregroundStyle(.secondary)
+                Button(role: .destructive) { showClear = true } label: {
+                    Label(L("WALLPAPER_CLEAR_SAVED_DATA"), systemImage: "trash")
+                }
+                .disabled(isClearing || edits.isWorking)
                 if isClearing { ProgressView(L("COMMON_PLEASE_WAIT")) }
+            } footer: {
+                Text(L("SETTINGS_CACHE_CLEAR_FOOTER"))
             }
+
             Section {
-                Button(L("SETTINGS_LOG_VIEW")) { showLogViewer = true }
+                Button { showLogViewer = true } label: {
+                    Label(L("SETTINGS_LOG_VIEW"), systemImage: "doc.text.magnifyingglass")
+                }
+            } footer: {
                 Text(L("SETTINGS_LOG_FOOTER"))
-                    .font(.caption).foregroundStyle(.secondary)
             }
         }
         .navigationTitle(L("SETTINGS_TITLE"))
