@@ -484,7 +484,7 @@ for name in ("README.md", "README.zh.md", "README.ja.md"):
     p = ROOT / name
     if check(p.is_file(), name + " exists", name + " missing"):
         t = p.read_text(encoding="utf-8")
-        check("17.0" in t and "27.3" in t,
+        check("16.0" in t and "27.3" in t,
               "%s states the supported version range" % name,
               "%s missing version range" % name)
         check("hotd0g" in t,

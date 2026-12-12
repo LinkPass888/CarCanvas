@@ -8,7 +8,7 @@
 - **Pinch to zoom in crop.** Pinch to zoom the photo (1–5×), double-tap to reset; dragging tracks your finger, panning down no longer pulls the sheet, and the crop page now opens full-screen.
 
 ### Changed
-- **New exploit.** Switched to hotd0g; the system requirement is now iOS 17.0–27.3 RC; later versions are untested but not blocked.
+- **New exploit.** Switched to hotd0g; the system requirement is now iOS 16.0–27.3 RC (16.x untested); later versions are untested but not blocked.
 - **Interface redesign.** Wallpapers are full-width preview cards with pending/applied badges; tap a preview to replace it. Restore and Clear sit side by side at equal width. Settings rows gained icons, the guide is five equal-width step cards, and the accent color is unified blue.
 - **Redrawn icon.** Same background, redrawn car front, in light and dark versions.
 - **Crop layout.** A tighter top section gives the crop area more room, and all 8 ratio options fit in two rows without scrolling.
