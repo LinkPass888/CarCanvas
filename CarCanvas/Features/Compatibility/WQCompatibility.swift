@@ -45,7 +45,7 @@ enum WQCompatibility {
     static var isOperationAllowed: Bool {
         // Only the floor is enforced; versions past 27.3 RC are untested
         // but not blocked.
-        isAtLeast(current, OperatingSystemVersion(majorVersion: 17, minorVersion: 0, patchVersion: 0))
+        isAtLeast(current, OperatingSystemVersion(majorVersion: 15, minorVersion: 0, patchVersion: 0))
     }
 
     /// Called before any container access. The operation gate is independent
