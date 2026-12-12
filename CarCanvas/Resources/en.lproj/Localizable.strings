@@ -84,11 +84,8 @@
 "GUIDE_TITLE" = "Setup Guide";
 "ROOT_SETTINGS" = "Settings";
 "SETTINGS_ABOUT_DETAIL" = "CarPlay wallpaper cache utility";
-"SETTINGS_CREDITS_FOOTER" = "CarCanvas uses the worse_query technique by forcequitOS. Thank you for the sandbox research. Original CarCanvas by Dcsyhi.";
 "SETTINGS_DONATE" = "Donate";
 "SETTINGS_DONATE_SUBTITLE" = "Support development";
-"SETTINGS_FILZASLOP_SUBTITLE" = "Special thanks to forcequitOS for the worse_query research";
-"SETTINGS_FOOTER" = "© Dcsyhi 2022–%@ CarCanvas v1.5\nBased on worse_query by forcequitOS";
 "SETTINGS_GUIDE" = "Setup Guide";
 "SETTINGS_GUIDE_SUBTITLE" = "Review the steps to apply a CarPlay wallpaper";
 "SETTINGS_SECTION_ABOUT" = "About";
@@ -111,7 +108,6 @@
 "SETTINGS_LOGOUT_SUBTITLE" = "Attempts a NeoSpring interface reload so CarPlay can read the updated cache. Success is not guaranteed.";
 "SETTINGS_LOGOUT_CONFIRM_TITLE" = "Log out?";
 "SETTINGS_LOGOUT_CONFIRM_MESSAGE" = "NeoSpring may close apps and return to the lock screen. Save your work first. This is an interface reload attempt, not a full system logout, and it may fail.";
-"SETTINGS_FILZASLOP_TITLE" = "worse_query research";
 "SETTINGS_CHANNEL_TELEGRAM" = "Telegram channel";
 "SETTINGS_CHANNEL_TELEGRAM_SUBTITLE" = "Subscribe for updates";
 "SETTINGS_LOG_TITLE" = "Session log";

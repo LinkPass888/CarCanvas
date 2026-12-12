@@ -84,11 +84,8 @@
 "GUIDE_TITLE" = "セットアップ手順";
 "ROOT_SETTINGS" = "設定";
 "SETTINGS_ABOUT_DETAIL" = "CarPlay 壁紙キャッシュ用ユーティリティ";
-"SETTINGS_CREDITS_FOOTER" = "CarCanvas は forcequitOS の worse_query 手法を使用しています。サンドボックス研究に感謝します。最初の CarCanvas は Dcsyhi によるものです。";
 "SETTINGS_DONATE" = "寄付";
 "SETTINGS_DONATE_SUBTITLE" = "開発支援";
-"SETTINGS_FILZASLOP_SUBTITLE" = "worse_query の研究を行った forcequitOS に感謝します";
-"SETTINGS_FOOTER" = "© Dcsyhi 2022–%@ CarCanvas v1.5\nforcequitOS の worse_query を使用";
 "SETTINGS_GUIDE" = "セットアップ手順";
 "SETTINGS_GUIDE_SUBTITLE" = "CarPlay壁紙を適用する流れを確認";
 "SETTINGS_SECTION_ABOUT" = "このアプリについて";
@@ -111,7 +108,6 @@
 "SETTINGS_LOGOUT_SUBTITLE" = "NeoSpring で画面の再読み込みを試み、CarPlay に更新したキャッシュを読み込ませます。成功は保証しません。";
 "SETTINGS_LOGOUT_CONFIRM_TITLE" = "ログアウトしますか？";
 "SETTINGS_LOGOUT_CONFIRM_MESSAGE" = "NeoSpring により App が終了し、ロック画面に戻る場合があります。先に作業を保存してください。完全なシステムログアウトではなく画面の再読み込みを試みる操作で、失敗する場合もあります。";
-"SETTINGS_FILZASLOP_TITLE" = "worse_query の研究";
 "SETTINGS_CHANNEL_TELEGRAM" = "Telegram チャンネル";
 "SETTINGS_CHANNEL_TELEGRAM_SUBTITLE" = "更新情報を購読";
 "SETTINGS_LOG_TITLE" = "セッションログ";

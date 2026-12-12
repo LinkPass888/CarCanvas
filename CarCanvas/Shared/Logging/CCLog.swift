@@ -31,7 +31,7 @@ enum CCLog {
         started = true
         lines.removeAll()
 
-        appendLocked("session start | iOS \(WQCompatibility.versionString) | \(WQCompatibility.supportSummary)")
+        appendLocked("session start | iOS \(WQCompatibility.versionString)")
         appendLocked("bundle=\(Bundle.main.bundleIdentifier ?? "-") version=\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-")")
 
         NotificationCenter.default.addObserver(forName: UIApplication.willTerminateNotification,

@@ -9,7 +9,6 @@ struct GuideView: View {
             Form {
                 Section {
                     Text(L("GUIDE_HEADER")).font(.headline)
-                    StatusBanner()
                 }
                 ForEach(steps, id: \.title) { step in
                     Section(step.title) { Text(step.body).font(.footnote) }

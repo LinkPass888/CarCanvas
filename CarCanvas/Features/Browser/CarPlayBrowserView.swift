@@ -64,7 +64,6 @@ struct CarPlayBrowserView: View {
 
     var body: some View {
         List {
-            Section { StatusBanner() }
             if !store.devices.isEmpty {
                 Section {
                     Menu {

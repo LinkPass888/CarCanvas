@@ -58,9 +58,7 @@ struct SettingsView: View {
             }
 
             Section(L("SETTINGS_SECTION_CREDITS")) {
-                Link("forcequitOS / worse_query", destination: URL(string: "https://github.com/forcequitOS/worse_query")!)
                 Link("Dcsyhi / CarCanvas", destination: URL(string: "https://github.com/Dcsyhi1998/CarCanvas")!)
-                Text(L("SETTINGS_CREDITS_FOOTER")).font(.caption2).foregroundStyle(.secondary)
             }
 
             Section {

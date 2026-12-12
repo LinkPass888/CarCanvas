@@ -50,12 +50,8 @@ enum WQCompatibility {
         return isSupported || (v.majorVersion == 27 && (v.minorVersion == 2 || v.minorVersion == 3))
     }
 
-    static var supportSummary: String {
-        "iOS 26.0-26.7.2, 27.0-27.2.1 (upstream claim; current: \(versionString))"
-    }
-
     /// Called before any container access. The operation gate is independent
-    /// of the formal support shown in the banner; other versions fail closed.
+    /// of the formal support range; other versions fail closed.
     static func requireSupported() throws {
         guard isOperationAllowed else { throw CCError.unsupportedOS(versionString) }
     }
