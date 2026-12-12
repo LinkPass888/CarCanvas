@@ -33,7 +33,6 @@
 "BROWSER_NEW_FOLDER" = "New Folder";
 "BROWSER_NEW_FOLDER_DEFAULT" = "New Folder";
 "BROWSER_RENAME" = "Rename";
-"BROWSER_REPLACE" = "Replace";
 "BROWSER_REPLACE_DONE_MESSAGE" = "%@ was replaced.";
 "BROWSER_REPLACE_DONE_TITLE" = "File Replaced";
 "BROWSER_RETRY" = "Retry";

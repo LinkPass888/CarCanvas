@@ -33,7 +33,6 @@
 "BROWSER_NEW_FOLDER" = "新規フォルダ";
 "BROWSER_NEW_FOLDER_DEFAULT" = "新規フォルダ";
 "BROWSER_RENAME" = "名前を変更";
-"BROWSER_REPLACE" = "置き換え";
 "BROWSER_REPLACE_DONE_MESSAGE" = "%@ を置き換えました。";
 "BROWSER_REPLACE_DONE_TITLE" = "置き換えました";
 "BROWSER_RETRY" = "再試行";

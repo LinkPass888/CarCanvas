@@ -381,13 +381,6 @@ private struct CacheTargetRow: View {
             }
 
             HStack(spacing: 10) {
-                Button(action: onPick) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "photo.on.rectangle")
-                        Text(L("BROWSER_REPLACE"))
-                    }.frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent).disabled(!canPick)
                 Button(action: onRestore) {
                     HStack(spacing: 6) {
                         Image(systemName: "arrow.uturn.backward")
