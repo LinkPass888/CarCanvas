@@ -5,8 +5,6 @@
 *.xcuserstate
 xcuserdata/
 DerivedData/
-build/*
-!build/README.md
 *.xcarchive
 *.ipa
 *.dSYM.zip
