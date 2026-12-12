@@ -55,21 +55,26 @@ enum Hotd0gAccess {
 
     private static func read() -> Result<Data, CCError> {
         _ = loggerInstalled
+
+        // The file is outside our sandbox, so lstat failing is expected and is
+        // not evidence either way; it only tells us whether the path is spelled
+        // the way the device reports it.
+        let before = hd_status(carPlayPreferencesPath)
+        CCLog.info("hotd0g status before grant: \(dump(before))")
+
         let grant = hd_fid_grant(carPlayPreferencesPath)
-        let granted = (grant?["ok"] as? NSNumber)?.boolValue ?? false
-        if !granted {
-            let detail = (grant?["detail"] as? String) ?? (grant?["error"] as? String) ?? "no detail"
+        CCLog.info("hotd0g grant result: \(dump(grant))")
+        guard bool(grant, "ok") else {
+            let detail = string(grant, "detail") ?? string(grant, "error") ?? "no detail"
             CCLog.error("hotd0g could not reach the CarPlay preferences: \(detail)")
             return .failure(.templateUnreadable("com.apple.carplay.plist"))
         }
-        CCLog.info("hotd0g granted the CarPlay preferences: \(describe(grant))")
+        CCLog.info("hotd0g granted the CarPlay preferences")
 
         let read = hd_read(carPlayPreferencesPath, 0, maximumBytes)
-        let ok = (read?["ok"] as? NSNumber)?.boolValue ?? false
-        let size = (read?["size"] as? NSNumber)?.uint64Value ?? 0
-        guard ok, let data = read?["data"] as? Data else {
-            let errnoValue = (read?["errnoValue"] as? NSNumber)?.intValue ?? -1
-            CCLog.error("hotd0g read failed for the CarPlay preferences (errno \(errnoValue), size \(size))")
+        guard bool(read, "ok"), let data = dataValue(read, "data") else {
+            let errnoValue = int(read, "errnoValue")
+            CCLog.error("hotd0g read failed (errno \(errnoValue), result \(dump(read)))")
             return .failure(.templateUnreadable("com.apple.carplay.plist"))
         }
         guard !data.isEmpty, UInt64(data.count) <= maximumBytes else {
@@ -80,13 +85,57 @@ enum Hotd0gAccess {
         return .success(data)
     }
 
-    /// Only the fields that describe the grant, never a path we did not ask for.
-    /// The shim returns a plain NSDictionary, which bridges as AnyHashable keys.
-    private static func describe(_ grant: [AnyHashable: Any]?) -> String {
-        let parts = ["state", "tokenClass", "writable", "entries"].compactMap { key -> String? in
-            guard let value = grant?[key] else { return nil }
-            return "\(key)=\(value)"
+    // MARK: - Bridging helpers
+    //
+    // The shim returns plain NSDictionary values. Depending on how the
+    // dictionary is bridged, a number may arrive as NSNumber or as a native
+    // Swift type, and blob data may arrive as NSData or Data. Accept both
+    // rather than reporting a successful grant as a failure.
+
+    private static func bool(_ dictionary: [AnyHashable: Any]?, _ key: String) -> Bool {
+        guard let value = dictionary?[key] else { return false }
+        if let number = value as? NSNumber { return number.boolValue }
+        if let flag = value as? Bool { return flag }
+        if let integer = value as? Int { return integer != 0 }
+        return false
+    }
+
+    private static func int(_ dictionary: [AnyHashable: Any]?, _ key: String) -> Int {
+        guard let value = dictionary?[key] else { return -1 }
+        if let number = value as? NSNumber { return number.intValue }
+        if let integer = value as? Int { return integer }
+        return -1
+    }
+
+    private static func string(_ dictionary: [AnyHashable: Any]?, _ key: String) -> String? {
+        dictionary?[key] as? String
+    }
+
+    private static func dataValue(_ dictionary: [AnyHashable: Any]?, _ key: String) -> Data? {
+        guard let value = dictionary?[key] else { return nil }
+        if let data = value as? Data { return data }
+        if let data = value as? NSData { return data as Data }
+        return nil
+    }
+
+    /// Compact, type-annotated rendering for the log. Long blobs are summarised,
+    /// so a token or file payload never lands in the log verbatim.
+    private static func dump(_ dictionary: [AnyHashable: Any]?) -> String {
+        guard let dictionary else { return "nil" }
+        let parts = dictionary.keys.map { String(describing: $0) }.sorted().compactMap { key -> String? in
+            guard let value = dictionary[key] else { return nil }
+            let rendered: String
+            if let data = value as? Data {
+                rendered = "<\(data.count) bytes>"
+            } else if let data = value as? NSData {
+                rendered = "<\(data.count) bytes>"
+            } else if let text = value as? String {
+                rendered = text.count > 160 ? String(text.prefix(160)) + "…" : text
+            } else {
+                rendered = String(describing: value)
+            }
+            return "\(key)=\(rendered)"
         }
-        return parts.joined(separator: " ")
+        return "{" + parts.joined(separator: ", ") + "}"
     }
 }
