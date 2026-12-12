@@ -74,6 +74,9 @@ struct SettingsView: View {
             }
 
             Section(L("SETTINGS_SECTION_CREDITS")) {
+                Link(destination: URL(string: "https://github.com/lostfnm/hotd0g")!) {
+                    Label("lostfnm / hotd0g", systemImage: "link")
+                }
                 Link(destination: URL(string: "https://github.com/Dcsyhi1998/CarCanvas")!) {
                     Label("Dcsyhi / CarCanvas", systemImage: "link")
                 }
