@@ -81,7 +81,8 @@ enum Hotd0gAccess {
     }
 
     /// Only the fields that describe the grant, never a path we did not ask for.
-    private static func describe(_ grant: [String: Any]?) -> String {
+    /// The shim returns a plain NSDictionary, which bridges as AnyHashable keys.
+    private static func describe(_ grant: [AnyHashable: Any]?) -> String {
         let parts = ["state", "tokenClass", "writable", "entries"].compactMap { key -> String? in
             guard let value = grant?[key] else { return nil }
             return "\(key)=\(value)"
