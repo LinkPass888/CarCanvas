@@ -883,15 +883,48 @@ static unsigned long long ResolveInodeByWalk(NSString *path) {
 }
 
 static NSDictionary *hd_fid_grant(NSString *path) {
+    NSString *canonical = NormalizedPrivatePath([path stringByStandardizingPath]);
+    NSDictionary *map = BuildInoMap();
+
+    // Anything under /private/var/mobile/Library: sign the Library root once.
+    // Its inode is low-numbered and always in the map, and a LocalStorage fid
+    // extension covers the whole subtree, so individual files (which the map
+    // does not name and which cannot be opendir'd by the walk) become readable
+    // without resolving their own inode. This is the route WCLab uses.
+    NSString *library = @"/private/var/mobile/Library";
+    if ([canonical isEqualToString:library] || [canonical hasPrefix:[library stringByAppendingString:@"/"]]) {
+        NSNumber *libraryInode = map[library];
+        if (libraryInode) {
+            L(@"fid grant: using Library root inode %@ for %@", libraryInode, canonical);
+            return GrantFid(libraryInode.unsignedLongLongValue);
+        }
+        // Fallback: find Library's inode directly by fsgetpath over low inodes.
+        struct statfs volume;
+        if (statfs("/private/var/mobile", &volume) == 0) {
+            char buffer[PATH_MAX];
+            for (unsigned long long inode = 1; inode <= 65536; inode++) {
+                long length = syscall(SYS_fsgetpath, buffer, sizeof(buffer), &volume.f_fsid, inode);
+                if (length <= 0 || length >= (long)sizeof(buffer)) continue;
+                buffer[length] = 0;
+                if (strcmp(buffer, "/private/var/mobile/Library") == 0) {
+                    L(@"fid grant: found Library inode %llu by walk", inode);
+                    return GrantFid(inode);
+                }
+            }
+        }
+        return @{ @"ok": @NO, @"stage": @"inode",
+                  @"detail": @"could not resolve the Library root inode" };
+    }
+
     unsigned long long inode = 0;
     struct stat status;
-    if (lstat(path.fileSystemRepresentation, &status) == 0) {
+    if (lstat(canonical.fileSystemRepresentation, &status) == 0) {
         inode = status.st_ino;
     } else {
-        NSNumber *known = BuildInoMap()[path];
+        NSNumber *known = map[canonical];
         if (known) inode = known.unsignedLongLongValue;
     }
-    if (!inode) inode = ResolveInodeByWalk(path);
+    if (!inode) inode = ResolveInodeByWalk(canonical);
     if (!inode) {
         return @{ @"ok": @NO, @"stage": @"inode",
                   @"detail": @"could not resolve the directory inode" };
