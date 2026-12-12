@@ -382,19 +382,30 @@ private struct CacheTargetRow: View {
 
             HStack(spacing: 10) {
                 Button(action: onPick) {
-                    Label(L("BROWSER_REPLACE"), systemImage: "photo.on.rectangle")
-                        .frame(maxWidth: .infinity)
+                    HStack(spacing: 6) {
+                        Image(systemName: "photo.on.rectangle")
+                        Text(L("BROWSER_REPLACE"))
+                    }.frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent).disabled(!canPick)
                 Button(action: onRestore) {
-                    Label(L("WALLPAPER_RESTORE"), systemImage: "arrow.uturn.backward")
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.uturn.backward")
+                        Text(L("WALLPAPER_RESTORE"))
+                    }.frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered).disabled(!canRestore)
                 Button(action: onClear) {
-                    Label(L("CACHE_EDIT_CLEAR"), systemImage: "xmark")
+                    HStack(spacing: 6) {
+                        Image(systemName: "xmark")
+                        Text(L("CACHE_EDIT_CLEAR"))
+                    }.frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered).disabled(!canClear)
-            }.font(.footnote)
+            }
+            .font(.footnote)
+            .controlSize(.regular)
+            .buttonBorderShape(.roundedRectangle(radius: 10))
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 
