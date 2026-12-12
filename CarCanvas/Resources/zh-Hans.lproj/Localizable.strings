@@ -67,6 +67,11 @@
 "GUIDE_STEP4_BODY" = "点“应用”，写入待处理修改。";
 "GUIDE_STEP4_TITLE" = "4. 应用修改";
 "CROP_TITLE" = "裁剪壁纸";
+"VEHICLE_MENU" = "车机";
+"VEHICLE_UNNAMED" = "未命名车机 %ld";
+"VEHICLE_RECORDS_UNAVAILABLE" = "无法读取车机记录，本次不按车机筛选，直接展示全部缓存。";
+"VEHICLE_UNKNOWN_OWNER" = "未按车机筛选：无法确认缓存归属，请只修改你自己确认过的壁纸。";
+"VEHICLE_SHARED_CACHE" = "所选车机与其他车机引用了相同缓存，无法作为独立缓存修改。";
 "CROP_HINT" = "拖动照片调整保留的区域，确认后仅暂存。";
 "CROP_USE_PHOTO" = "使用照片";
 "CROP_WIDTH" = "宽度（像素）";
