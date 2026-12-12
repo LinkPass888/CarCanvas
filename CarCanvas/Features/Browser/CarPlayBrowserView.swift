@@ -30,16 +30,21 @@ struct CarPlayBrowserView: View {
     /// known owner there is nothing to filter by, so every cache stays visible
     /// rather than the list silently emptying.
     private var currentFileNames: Set<String> {
-        guard let selectedDevice else {
-            return Set(store.targets.map(\.fileName)).union(edits.pending.map { $0.target.fileName })
+        let all = Set(store.targets.map(\.fileName)).union(edits.pending.map { $0.target.fileName })
+        guard let selectedDevice else { return all }
+        // A cache shared by two vehicles cannot be attributed to either.
+        let otherOwners = store.devices.filter { $0.id != selectedDevice.id }
+        return all.filter { name in
+            selectedDevice.ownsCacheFile(name) && !otherOwners.contains { $0.ownsCacheFile(name) }
         }
-        let otherNames = Set(store.devices.filter { $0.id != selectedDevice.id }.flatMap { $0.cacheFileNames })
-        return selectedDevice.cacheFileNames.subtracting(otherNames)
     }
 
     private var hasSharedCache: Bool {
         guard let selectedDevice else { return false }
-        return currentFileNames.count != selectedDevice.cacheFileNames.count
+        let all = Set(store.targets.map(\.fileName)).union(edits.pending.map { $0.target.fileName })
+        return all.contains { name in
+            selectedDevice.ownsCacheFile(name) && store.devices.filter { $0.ownsCacheFile(name) }.count > 1
+        }
     }
 
     private var currentPending: [CacheEditStore.PendingEdit] {
