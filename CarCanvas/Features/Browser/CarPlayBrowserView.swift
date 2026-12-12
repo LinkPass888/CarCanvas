@@ -20,19 +20,52 @@ struct CarPlayBrowserView: View {
     @State private var showRestoreAllConfirm = false
     @State private var isRespringing = false
     @State private var error: String?
+    @State private var selectedDeviceID: String?
 
-    /// Every cache is shown. Pairing records only name the current and previous
-    /// wallpaper; treating that as an exhaustive ownership list would hide the
-    /// other generated caches.
+    private var selectedDevice: CarPlayDeviceProbe.Device? {
+        store.devices.first(where: { $0.id == selectedDeviceID }) ?? store.devices.first
+    }
+
+    /// The pairing list can fail to load while the cache scan succeeds. With no
+    /// known owner there is nothing to filter by, so every cache stays visible
+    /// rather than the list silently emptying.
+    /// All cached files, filtered by nothing. The pairing record only names the
+    /// current and previous wallpaper, so restricting the list to those would
+    /// hide the rest of the generated caches. Ownership is reported beside each
+    /// file instead of being used to hide it.
     private var currentFileNames: Set<String> {
         Set(store.targets.map(\.fileName)).union(edits.pending.map { $0.target.fileName })
     }
 
-    private var currentPending: [CacheEditStore.PendingEdit] { edits.pending }
+    /// The selected vehicle's name for a cache, or nil when the pairing record
+    /// does not name it for anyone.
+    private func ownerLabel(for fileName: String) -> String? {
+        guard !store.devices.isEmpty else { return nil }
+        let owners = store.devices.filter { $0.ownsCacheFile(fileName) }
+        if owners.count == 1 { return owners.first?.name }
+        if owners.count > 1 { return owners.first?.name }
+        return nil
+    }
 
-    private var currentBackups: [HistoryStore.OriginalBackup] { history.originalBackups }
+    private var hasSharedCache: Bool {
+        guard let selectedDevice else { return false }
+        let all = Set(store.targets.map(\.fileName)).union(edits.pending.map { $0.target.fileName })
+        return all.contains { name in
+            selectedDevice.ownsCacheFile(name) && store.devices.filter { $0.ownsCacheFile(name) }.count > 1
+        }
+    }
 
-    private var currentBackupFailures: [String] { history.backupFailures }
+    private var currentPending: [CacheEditStore.PendingEdit] {
+        edits.pending.filter { currentFileNames.contains($0.target.fileName) }
+    }
+
+    private var currentBackups: [HistoryStore.OriginalBackup] {
+        history.originalBackups.filter { currentFileNames.contains($0.cacheFileName) }
+    }
+
+    private var currentBackupFailures: [String] {
+        history.backupFailures.filter { currentFileNames.contains($0) }
+    }
 
     // Include a staged restore whose exact backed-up filename is absent.
     private var displayedTargets: [WallpaperTarget] {
@@ -44,15 +77,44 @@ struct CarPlayBrowserView: View {
 
     var body: some View {
         List {
+            if !store.devices.isEmpty {
+                Section {
+                    Menu {
+                        Picker(L("VEHICLE_MENU"), selection: Binding(
+                            get: { selectedDevice?.id ?? "" }, set: { selectedDeviceID = $0 })) {
+                            ForEach(store.devices) { device in
+                                Text(device.name).tag(device.id)
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text(selectedDevice?.name ?? L("VEHICLE_MENU")).lineLimit(1)
+                            Image(systemName: "chevron.down").font(.caption)
+                        }.font(.body).frame(height: 28)
+                    }
+                    .disabled(store.devices.count <= 1 || edits.isWorking || store.isLoading || isPreparingCrop
+                              || showPhotoPicker || preparedCrop != nil || cropSelection != nil)
+                }
+            }
             Section {
                 if store.isLoading || (!edits.isReady && edits.loadError == nil) { ProgressView(L("BROWSER_LOADING")) }
                 if let loadError = edits.loadError { Text(loadError).font(.caption).foregroundStyle(.red) }
-                if !store.isLoading && displayedTargets.isEmpty {
-                    Text(L("BROWSER_WALLPAPER_CACHE_EMPTY")).foregroundStyle(.secondary)
+                if !store.isLoading {
+                    if let deviceError = store.deviceError {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("VEHICLE_RECORDS_UNAVAILABLE") + " " + deviceError)
+                            Text(L("VEHICLE_UNKNOWN_OWNER"))
+                        }.font(.caption).foregroundStyle(.red)
+                    } else if hasSharedCache {
+                        Text(L("VEHICLE_SHARED_CACHE")).font(.caption).foregroundStyle(.secondary)
+                    } else if displayedTargets.isEmpty {
+                        Text(L("BROWSER_WALLPAPER_CACHE_EMPTY")).foregroundStyle(.secondary)
+                    }
                 }
                 ForEach(displayedTargets) { target in
                     CacheTargetRow(target: target, image: preview(for: target), byteCount: byteCount(for: target),
                                    pixelSize: pixelSize(for: target), status: status(for: target),
+                                   ownerLabel: ownerLabel(for: target.fileName),
                                    canPick: canPick(target), canRestore: canRestore(target),
                                    canClear: hasPending(target) && edits.isReady && !edits.isWorking && !isPreparingCrop,
                                    onPick: { pick(target) }, onRestore: { restore(target) },
@@ -206,14 +268,16 @@ struct CarPlayBrowserView: View {
     }
 
     private func canPick(_ target: WallpaperTarget) -> Bool {
-        edits.isReady && !edits.isWorking && !store.isLoading && !isPreparingCrop
+        currentFileNames.contains(target.fileName)
+            && edits.isReady && !edits.isWorking && !store.isLoading && !isPreparingCrop
             && !showPhotoPicker && preparedCrop == nil && cropSelection == nil
             && store.targets.contains(where: { $0.path == target.path })
             && !history.backupFailures.contains(target.fileName)
     }
 
     private func canRestore(_ target: WallpaperTarget) -> Bool {
-        edits.isReady && !edits.isWorking && !store.isLoading && !isPreparingCrop && !hasPending(target)
+        currentFileNames.contains(target.fileName)
+            && edits.isReady && !edits.isWorking && !store.isLoading && !isPreparingCrop && !hasPending(target)
             && edits.appliedTargets.contains(where: { $0.path == target.path })
             && history.originalBackups.contains(where: { $0.cacheFileName == target.fileName })
             && !history.backupFailures.contains(target.fileName)
@@ -277,6 +341,7 @@ private struct CacheTargetRow: View {
     let byteCount: Int
     let pixelSize: CGSize?
     let status: String?
+    let ownerLabel: String?
     let canPick: Bool
     let canRestore: Bool
     let canClear: Bool
@@ -319,6 +384,7 @@ private struct CacheTargetRow: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(ByteCountFormatter.string(fromByteCount: Int64(byteCount), countStyle: .file))
                 Text(pixelSize.map { "\(Int($0.width)) × \(Int($0.height))" } ?? "—")
+                if let ownerLabel { Text(ownerLabel).font(.caption) }
                 if let status { Text(status).font(.caption) }
             }.font(.caption2).foregroundStyle(.secondary)
         }.frame(maxWidth: .infinity, alignment: .leading)
@@ -335,6 +401,8 @@ final class CarPlayBrowserStore: ObservableObject {
     @Published private(set) var thumbnails: [String: CGImage] = [:]
     @Published private(set) var pixelSizes: [String: CGSize] = [:]
     @Published private(set) var cacheDirectory: String?
+    @Published private(set) var devices: [CarPlayDeviceProbe.Device] = []
+    @Published private(set) var deviceError: String?
     @Published var error: String?
     @Published private(set) var isLoading = false
 
@@ -370,7 +438,10 @@ final class CarPlayBrowserStore: ObservableObject {
         thumbnails = [:]
         pixelSizes = [:]
         error = nil
-        if !keepTargets { targets = []; cacheDirectory = nil }
+        if !keepTargets {
+            targets = []; cacheDirectory = nil
+            devices = []; deviceError = nil
+        }
     }
 
     func load(forceRefresh: Bool = false) async {
@@ -404,6 +475,17 @@ final class CarPlayBrowserStore: ObservableObject {
         isLoading = true
         error = nil
         let task = Task { @MainActor in
+            // Pairing records are a separate, slower route than the cache scan.
+            // A failure here must never hide caches the scan already found.
+            do {
+                let paired = try await Task.detached(priority: .userInitiated) {
+                    if refresh { Hotd0gAccess.invalidate() }
+                    return try CarPlayDeviceProbe.devices()
+                }.value
+                if currentRevision == revision { devices = paired; deviceError = nil }
+            } catch {
+                if currentRevision == revision { devices = []; deviceError = error.localizedDescription }
+            }
             do {
                 let snapshot = try await Task.detached(priority: .userInitiated) {
                     let resolved = try ContainerResolver().resolve(forceRefresh: refresh)

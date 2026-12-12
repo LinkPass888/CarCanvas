@@ -67,6 +67,11 @@
 "GUIDE_STEP4_BODY" = "「適用」をタップして保留中の変更を書き込みます。";
 "GUIDE_STEP4_TITLE" = "4. 変更を適用";
 "CROP_TITLE" = "壁紙をトリミング";
+"VEHICLE_MENU" = "車載機";
+"VEHICLE_UNNAMED" = "名前のない車載機 %ld";
+"VEHICLE_RECORDS_UNAVAILABLE" = "車載機の記録を読み取れません。今回は車載機で絞り込まず、すべてのキャッシュを表示します。";
+"VEHICLE_UNKNOWN_OWNER" = "車載機で絞り込みません：キャッシュの帰属を確認できません。ご自身で確認できた壁紙のみ変更してください。";
+"VEHICLE_SHARED_CACHE" = "この車載機は他の車載機と同じキャッシュを参照しています。独立したキャッシュとして変更できません。";
 "CROP_HINT" = "写真をドラッグして残す範囲を選びます。確定しても変更は一時保存されるだけです。";
 "CROP_USE_PHOTO" = "この写真を使う";
 "CROP_WIDTH" = "幅（ピクセル）";
