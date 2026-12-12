@@ -165,7 +165,7 @@ struct CarPlayBrowserView: View {
                 Task { await Task.yield(); presentPreparedCrop() }
             }
         }
-        .sheet(item: $cropSelection) { request in
+        .fullScreenCover(item: $cropSelection) { request in // sheet rubber-bands on pan-down
             PhotoCropView(image: request.preview, targetPixelSize: request.pixelSize,
                           customCropSize: settings.customCropSize,
                           onSaveCropSize: { settings.customCropSize = $0 }) { center, size in
