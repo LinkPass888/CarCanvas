@@ -18,7 +18,6 @@ struct CarPlayBrowserView: View {
     @State private var preparedCrop: PhotoCropRequest?
     @State private var cropSelection: PhotoCropRequest?
     @State private var showRestoreAllConfirm = false
-    @State private var isRespringing = false
     @State private var error: String?
 
     /// All cached files, filtered by nothing. The pairing record only names the
@@ -177,7 +176,6 @@ struct CarPlayBrowserView: View {
         .confirmationDialog(L("CACHE_RESTORE_ALL_TITLE"), isPresented: $showRestoreAllConfirm) {
             Button(L("WALLPAPER_RESTORE")) { restoreAll() }
         } message: { Text(L("CACHE_RESTORE_ALL_MESSAGE")) }
-        .fullScreenCover(isPresented: $isRespringing) { NeoSpringOverlay() }
         .alert(L("COMMON_ERROR"), isPresented: Binding(get: { error != nil || store.error != nil }, set: {
             if !$0 { error = nil; store.error = nil }
         })) {
@@ -285,8 +283,6 @@ struct CarPlayBrowserView: View {
         Task {
             do {
                 try await edits.applyPending(for: Set(currentPending.map { $0.target.path }))
-                // Every successful file and its status are on disk already.
-                isRespringing = true
             } catch { self.error = error.localizedDescription }
         }
     }
