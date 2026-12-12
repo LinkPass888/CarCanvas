@@ -15,7 +15,6 @@
 ## 動作要件
 
 - iOS **16.0–27.3 RC**。それ以降のバージョンもブロックされません。
-- 未署名 IPA は App Group を保持するツール（SideStore、AltStore、Impactor など）で署名してください。
 
 ## インストール
 
@@ -27,7 +26,7 @@ https://linkpass888.github.io/Sideload/source.json
 
 [AltStore](https://altstore.io/)、SideStore、Feather のいずれかにこのソースを追加すると、そこからインストールと更新ができます。[サイドロード用ページ](https://linkpass888.github.io/Sideload/) を開いてボタンを押しても追加できます。ソースには Kazumi と AirBeep も含まれます。
 
-または [Releases](https://github.com/LinkPass888/CarCanvas/releases/latest) から `CarCanvas-v*-unsigned.ipa` をダウンロードし、App Group を保持できるツールで署名してインストールしてください。
+または [Releases](https://github.com/LinkPass888/CarCanvas/releases/latest) から `CarCanvas-v*-unsigned.ipa` をダウンロードし、署名してインストールしてください。
 
 ## 5 ステップで使う
 
@@ -65,7 +64,7 @@ bash scripts/build-unsigned-ipa.sh
 
 [GPL-3.0-or-later](LICENSE) · [コンポーネントのライセンス](THIRD_PARTY_LICENSES/README.md)
 
-[hotd0g](https://github.com/lostfnm/hotd0g)、[worse_query](https://github.com/forcequitOS/worse_query)、[オリジナルの CarCanvas](https://github.com/Dcsyhi1998/CarCanvas) に感謝します。
+[hotd0g](https://github.com/lostfnm/hotd0g) と [オリジナルの CarCanvas](https://github.com/Dcsyhi1998/CarCanvas) に感謝します。
 
 [Telegram](https://t.me/linkpass666) · [Afdian](https://afdian.com/a/linkpass)
 

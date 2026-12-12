@@ -15,7 +15,6 @@ Replace CarPlay wallpapers with your own photos, with original-cache backup and 
 ## Requirements
 
 - iOS **16.0–27.3 RC**; later versions are not blocked.
-- Sign the unsigned IPA with a tool that preserves App Groups, such as SideStore, AltStore or Impactor.
 
 ## Install
 
@@ -27,7 +26,7 @@ https://linkpass888.github.io/Sideload/source.json
 
 Add that source in [AltStore](https://altstore.io/), SideStore or Feather, then install and update CarCanvas from it. You can also open the [sideload page](https://linkpass888.github.io/Sideload/) and tap the button to add the source automatically. The source also carries Kazumi and AirBeep.
 
-Alternatively, download `CarCanvas-v*-unsigned.ipa` from [Releases](https://github.com/LinkPass888/CarCanvas/releases/latest) and sign it with a tool that preserves App Groups.
+Alternatively, download `CarCanvas-v*-unsigned.ipa` from [Releases](https://github.com/LinkPass888/CarCanvas/releases/latest) and sign it to install.
 
 ## Quick start
 
@@ -65,7 +64,7 @@ bash scripts/build-unsigned-ipa.sh
 
 [GPL-3.0-or-later](LICENSE) · [Component licenses](THIRD_PARTY_LICENSES/README.md)
 
-Thanks to [hotd0g](https://github.com/lostfnm/hotd0g), [worse_query](https://github.com/forcequitOS/worse_query), and the [original CarCanvas](https://github.com/Dcsyhi1998/CarCanvas).
+Thanks to [hotd0g](https://github.com/lostfnm/hotd0g) and the [original CarCanvas](https://github.com/Dcsyhi1998/CarCanvas).
 
 [Telegram](https://t.me/linkpass666) · [Afdian](https://afdian.com/a/linkpass)
 
