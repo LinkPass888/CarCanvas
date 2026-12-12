@@ -53,36 +53,52 @@ enum Hotd0gAccess {
         cachedResult = nil
     }
 
+    /// Directories tried in order, after the file itself. A bookmark can only
+    /// be built for a path that `lstat` reaches, and the preference file is
+    /// refused outright, so the grant has to come from a parent that the
+    /// sandbox lets us see. The extension it issues is recursive, which is why
+    /// granting `Library` makes the file underneath readable.
+    private static let parentPaths = [
+        "/private/var/mobile/Library",
+        "/private/var/mobile/Library/Preferences"
+    ]
+
     private static func read() -> Result<Data, CCError> {
         _ = loggerInstalled
+        CCLog.info("hotd0g status before grant: \(dump(hd_status(carPlayPreferencesPath)))")
 
-        // The file is outside our sandbox, so lstat failing is expected and is
-        // not evidence either way; it only tells us whether the path is spelled
-        // the way the device reports it.
-        let before = hd_status(carPlayPreferencesPath)
-        CCLog.info("hotd0g status before grant: \(dump(before))")
-
-        let grant = hd_fid_grant(carPlayPreferencesPath)
-        CCLog.info("hotd0g grant result: \(dump(grant))")
-        guard bool(grant, "ok") else {
-            let detail = string(grant, "detail") ?? string(grant, "error") ?? "no detail"
-            CCLog.error("hotd0g could not reach the CarPlay preferences: \(detail)")
-            return .failure(.templateUnreadable("com.apple.carplay.plist"))
+        // The file first (works when lstat already reaches it), then its
+        // parents, then the inode route as a last resort.
+        for path in [carPlayPreferencesPath] + parentPaths {
+            let grant = hd_grant(path)
+            let ok = bool(grant, "ok")
+            CCLog.info("hotd0g grant \(path): ok=\(ok) stage=\(string(grant, "stage") ?? "?") "
+                       + "\(string(grant, "error") ?? "")")
+            guard ok else { continue }
+            if let data = readGranted() { return .success(data) }
         }
-        CCLog.info("hotd0g granted the CarPlay preferences")
 
+        let fid = hd_fid_grant(carPlayPreferencesPath)
+        CCLog.info("hotd0g fid grant: ok=\(bool(fid, "ok")) detail=\(string(fid, "detail") ?? "-")")
+        if bool(fid, "ok"), let data = readGranted() { return .success(data) }
+
+        CCLog.error("hotd0g could not read the CarPlay preferences by any route")
+        return .failure(.templateUnreadable("com.apple.carplay.plist"))
+    }
+
+    /// Reads the file once a grant is in place, or nil if it is still refused.
+    private static func readGranted() -> Data? {
         let read = hd_read(carPlayPreferencesPath, 0, maximumBytes)
         guard bool(read, "ok"), let data = dataValue(read, "data") else {
-            let errnoValue = int(read, "errnoValue")
-            CCLog.error("hotd0g read failed (errno \(errnoValue), result \(dump(read)))")
-            return .failure(.templateUnreadable("com.apple.carplay.plist"))
+            CCLog.info("hotd0g read after grant failed: errno=\(int(read, "errnoValue"))")
+            return nil
         }
         guard !data.isEmpty, UInt64(data.count) <= maximumBytes else {
             CCLog.error("hotd0g returned \(data.count) bytes for the CarPlay preferences")
-            return .failure(.templateUnreadable("com.apple.carplay.plist"))
+            return nil
         }
         CCLog.info("hotd0g read \(data.count) bytes of the CarPlay preferences")
-        return .success(data)
+        return data
     }
 
     // MARK: - Bridging helpers
