@@ -71,7 +71,6 @@
 "VEHICLE_RECORDS_UNAVAILABLE" = "Vehicle records could not be read. Caches are shown unfiltered this time.";
 "VEHICLE_UNKNOWN_OWNER" = "Not filtered by vehicle: cache ownership is unknown. Only edit wallpapers you can identify yourself.";
 "VEHICLE_SHARED_CACHE" = "This vehicle references the same cache as another vehicle. It cannot be edited as an independent cache.";
-"CROP_HINT" = "Drag the photo to choose which part to keep. Confirming only stages the change.";
 "CROP_USE_PHOTO" = "Use Photo";
 "CROP_WIDTH" = "Width (pixels)";
 "CROP_HEIGHT" = "Height (pixels)";

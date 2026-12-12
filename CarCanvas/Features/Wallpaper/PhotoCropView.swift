@@ -92,7 +92,7 @@ struct PhotoCropView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
+            VStack(spacing: 12) {
                 VStack(spacing: 8) {
                     HStack(spacing: 10) {
                         TextField(L("CROP_WIDTH"), text: widthBinding)
@@ -110,13 +110,13 @@ struct PhotoCropView: View {
                     .padding(12)
                     .background(Color(uiColor: .secondarySystemGroupedBackground),
                                 in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    Text(L("CROP_SIZE_HINT")).font(.caption).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
                     if outputPixelSize == nil {
                         Text(L("CROP_SIZE_INVALID")).font(.caption).foregroundStyle(.red)
                             .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(L("CROP_SIZE_HINT")).font(.caption2).foregroundStyle(.secondary)
+                            .lineLimit(1).minimumScaleFactor(0.8)
                     }
-                    Text(L("CROP_HINT")).font(.footnote).foregroundStyle(.secondary)
                 }
                 GeometryReader { proxy in
                     let size = outputPixelSize ?? targetPixelSize
@@ -157,27 +157,32 @@ struct PhotoCropView: View {
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L("CROP_RATIOS")).font(.caption).foregroundStyle(.secondary)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ratioChip(L("CROP_SYSTEM_SIZE"), selected: !usesCustomSize) {
-                                focusedDimension = nil
-                                let systemWidth = Int(targetPixelSize.width)
-                                let systemHeight = Int(targetPixelSize.height)
-                                widthInput = String(systemWidth)
-                                heightInput = String(systemHeight)
-                                usesCustomSize = false
-                                referenceEdge = max(1, max(systemWidth, systemHeight))
+                    HStack(spacing: 8) {
+                        ratioChip(L("CROP_SYSTEM_SIZE"), selected: !usesCustomSize) {
+                            focusedDimension = nil
+                            let systemWidth = Int(targetPixelSize.width)
+                            let systemHeight = Int(targetPixelSize.height)
+                            widthInput = String(systemWidth)
+                            heightInput = String(systemHeight)
+                            usesCustomSize = false
+                            referenceEdge = max(1, max(systemWidth, systemHeight))
+                        }
+                        ForEach(0..<3, id: \.self) { index in
+                            ratioChip(Self.ratios[index].0, selected: isMatchingRatio(index)) {
+                                selectRatio(index)
                             }
-                            ForEach(Self.ratios.indices, id: \.self) { index in
-                                ratioChip(Self.ratios[index].0, selected: isMatchingRatio(index)) {
-                                    selectRatio(index)
-                                }
+                        }
+                    }
+                    HStack(spacing: 8) {
+                        ForEach(3..<Self.ratios.count, id: \.self) { index in
+                            ratioChip(Self.ratios[index].0, selected: isMatchingRatio(index)) {
+                                selectRatio(index)
                             }
-                        }.padding(.vertical, 2)
-                    }.frame(height: 40)
+                        }
+                    }
                 }.disabled(isSaving)
             }
-            .padding(20)
+            .padding(16)
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle(L("CROP_TITLE"))
             .navigationBarTitleDisplayMode(.inline)
@@ -207,7 +212,9 @@ struct PhotoCropView: View {
             Text(title)
                 .font(.footnote.weight(selected ? .semibold : .regular))
                 .foregroundStyle(selected ? Color.white : Color.primary)
-                .padding(.horizontal, 14).padding(.vertical, 8)
+                .padding(.horizontal, 6).padding(.vertical, 8)
+                .frame(maxWidth: .infinity)
+                .lineLimit(1).minimumScaleFactor(0.8)
                 .background(selected ? Color.accentColor : Color(uiColor: .tertiarySystemFill),
                             in: Capsule())
         }.buttonStyle(.plain)
