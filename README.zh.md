@@ -10,11 +10,11 @@
   <a href="README.ja.md">日本語</a>
 </p>
 
-用自己的照片替换 CarPlay 壁纸，支持原始缓存备份与恢复。基于 [worse_query](https://github.com/forcequitOS/worse_query)。
+用自己的照片替换 CarPlay 壁纸，支持原始缓存备份与恢复。基于 [hotd0g](https://github.com/lostfnm/hotd0g)。
 
 ## 使用要求
 
-- iOS **26.0–26.7.2** 或 **27.0–27.2.1**。
+- iOS **17.0–27.3 RC**，之后的版本未经测试，但不拦截。
 - 未签名 IPA 需用支持 App Group 的工具签名，例如 SideStore、AltStore 或 Impactor。
 
 ## 安装

@@ -10,11 +10,11 @@
   <a href="README.ja.md">日本語</a>
 </p>
 
-Replace CarPlay wallpapers with your own photos, with original-cache backup and restore. Powered by [worse_query](https://github.com/forcequitOS/worse_query).
+Replace CarPlay wallpapers with your own photos, with original-cache backup and restore. Powered by [hotd0g](https://github.com/lostfnm/hotd0g).
 
 ## Requirements
 
-- iOS **26.0–26.7.2** or **27.0–27.2.1**.
+- iOS **17.0–27.3 RC**; later versions are untested but not blocked.
 - Sign the unsigned IPA with a tool that preserves App Groups, such as SideStore, AltStore or Impactor.
 
 ## Install

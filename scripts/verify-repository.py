@@ -484,10 +484,10 @@ for name in ("README.md", "README.zh.md", "README.ja.md"):
     p = ROOT / name
     if check(p.is_file(), name + " exists", name + " missing"):
         t = p.read_text(encoding="utf-8")
-        check("26.0" in t and "26.7.2" in t,
+        check("17.0" in t and "27.3" in t,
               "%s states the supported version range" % name,
               "%s missing version range" % name)
-        check("worse_query" in t,
+        check("hotd0g" in t,
               "%s documents the backend" % name, "%s missing backend docs" % name)
         # The current-language entry is bold text, not a self-link, so require
         # the two *other* files as links plus the current file's own name.

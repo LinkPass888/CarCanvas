@@ -3,7 +3,7 @@ name: CarCanvas
 options:
   bundleIdPrefix: com.carcanvas
   deploymentTarget:
-    iOS: "26.0"
+    iOS: "17.0"
   createIntermediateGroups: true
   groupSortPosition: top
 
@@ -58,8 +58,8 @@ targets:
         SWIFT_OBJC_BRIDGING_HEADER: CarCanvas/CarCanvas-Bridging-Header.h
         HEADER_SEARCH_PATHS: "$(SRCROOT)/vendor/worse_query $(SRCROOT)/vendor/hotd0g $(SRCROOT)/CarCanvas/Features/Backend"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        CURRENT_PROJECT_VERSION: "7"
-        MARKETING_VERSION: "2.1.2"
+        CURRENT_PROJECT_VERSION: "8"
+        MARKETING_VERSION: "3.0.0"
 
 schemes:
   CarCanvas:

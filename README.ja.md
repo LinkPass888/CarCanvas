@@ -10,11 +10,11 @@
   <strong>日本語</strong>
 </p>
 
-自分の写真で CarPlay の壁紙を置き換え、元のキャッシュをバックアップ・復元できます。[worse_query](https://github.com/forcequitOS/worse_query) を使用しています。
+自分の写真で CarPlay の壁紙を置き換え、元のキャッシュをバックアップ・復元できます。[hotd0g](https://github.com/lostfnm/hotd0g) を使用しています。
 
 ## 動作要件
 
-- iOS **26.0–26.7.2** または **27.0–27.2.1**。
+- iOS **17.0–27.3 RC**。それ以降のバージョンは未検証ですが、ブロックされません。
 - 未署名 IPA は App Group を保持するツール（SideStore、AltStore、Impactor など）で署名してください。
 
 ## インストール

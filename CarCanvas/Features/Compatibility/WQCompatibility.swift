@@ -8,8 +8,7 @@ import Foundation
 /// beta; Regitela: 27.0 - 27.2). Formal support, used by the status banner,
 /// remains limited to:
 ///
-///   * 26.0  – 26.7.2   (contiguous)
-///   * 27.0  – 27.2.1   (contiguous)
+///   * 17.0  – 27.3 RC  (contiguous)
 ///
 /// Container operations also allow the rest of 27.2.x and all of 27.3.x,
 /// including betas. These are author/downstream claims, not an Apple advisory,
@@ -21,10 +20,8 @@ enum WQCompatibility {
     }
 
     private static let supported: [Range] = [
-        Range(lower: OperatingSystemVersion(majorVersion: 26, minorVersion: 0, patchVersion: 0),
-              upper: OperatingSystemVersion(majorVersion: 26, minorVersion: 7, patchVersion: 2)),
-        Range(lower: OperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0),
-              upper: OperatingSystemVersion(majorVersion: 27, minorVersion: 2, patchVersion: 1))
+        Range(lower: OperatingSystemVersion(majorVersion: 17, minorVersion: 0, patchVersion: 0),
+              upper: OperatingSystemVersion(majorVersion: 27, minorVersion: 3, patchVersion: 0))
     ]
 
     static var current: OperatingSystemVersion { ProcessInfo.processInfo.operatingSystemVersion }
@@ -46,8 +43,9 @@ enum WQCompatibility {
     }
 
     static var isOperationAllowed: Bool {
-        let v = current
-        return isSupported || (v.majorVersion == 27 && (v.minorVersion == 2 || v.minorVersion == 3))
+        // Only the floor is enforced; versions past 27.3 RC are untested
+        // but not blocked.
+        isAtLeast(current, OperatingSystemVersion(majorVersion: 17, minorVersion: 0, patchVersion: 0))
     }
 
     /// Called before any container access. The operation gate is independent
