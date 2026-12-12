@@ -20,11 +20,8 @@ struct PhotoCropView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var center = CGPoint(x: 0.5, y: 0.5)
     @State private var zoom: CGFloat = 1
-    @State private var frameScale: CGFloat = 1
     @GestureState private var dragOffset = CGSize.zero
     @GestureState private var pinchScale: CGFloat = 1
-    @GestureState private var cornerDrag = CGSize.zero
-    @State private var cornerSign: CGFloat = 1
     @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var widthInput: String
@@ -129,8 +126,7 @@ struct PhotoCropView: View {
                     let maxH = max(1, proxy.size.height * 0.86)
                     let fitScale = min(maxW / max(1, size.width), maxH / max(1, size.height))
                     let baseFrame = CGSize(width: max(1, size.width * fitScale), height: max(1, size.height * fitScale))
-                    let liveFrameScale = min(1, max(0.45, frameScale + cornerSign * cornerDrag.width / max(1, baseFrame.width)))
-                    let frame = CGSize(width: baseFrame.width * liveFrameScale, height: baseFrame.height * liveFrameScale)
+                    let frame = baseFrame
                     let liveZoom = min(5, max(1, zoom * pinchScale))
                     let scale = max(baseFrame.width / CGFloat(image.width), baseFrame.height / CGFloat(image.height)) * liveZoom
                     let scaled = CGSize(width: CGFloat(image.width) * scale, height: CGFloat(image.height) * scale)
@@ -154,18 +150,6 @@ struct PhotoCropView: View {
                                 .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
                                 .allowsHitTesting(false)
                         }
-                        .overlay {
-                            ZStack {
-                                cornerHandle(sign: -1, frame: frame, proxySize: proxy.size, baseFrame: baseFrame, scaled: scaled)
-                                    .position(x: (proxy.size.width - frame.width) / 2, y: (proxy.size.height - frame.height) / 2)
-                                cornerHandle(sign: 1, frame: frame, proxySize: proxy.size, baseFrame: baseFrame, scaled: scaled)
-                                    .position(x: (proxy.size.width + frame.width) / 2, y: (proxy.size.height - frame.height) / 2)
-                                cornerHandle(sign: -1, frame: frame, proxySize: proxy.size, baseFrame: baseFrame, scaled: scaled)
-                                    .position(x: (proxy.size.width - frame.width) / 2, y: (proxy.size.height + frame.height) / 2)
-                                cornerHandle(sign: 1, frame: frame, proxySize: proxy.size, baseFrame: baseFrame, scaled: scaled)
-                                    .position(x: (proxy.size.width + frame.width) / 2, y: (proxy.size.height + frame.height) / 2)
-                            }
-                        }
                         .contentShape(Rectangle())
                         .simultaneousGesture(MagnifyGesture()
                             .updating($pinchScale) { value, state, _ in state = value.magnification }
@@ -180,7 +164,7 @@ struct PhotoCropView: View {
                                                  y: 0.5 - offset.height / newScaled.height)
                             }, including: isSaving ? .none : .all)
                         .simultaneousGesture(TapGesture(count: 2).onEnded {
-                            zoom = 1; frameScale = 1; center = CGPoint(x: 0.5, y: 0.5)
+                            zoom = 1; center = CGPoint(x: 0.5, y: 0.5)
                         }, including: isSaving ? .none : .all)
                         .gesture(DragGesture(minimumDistance: 1)
                             .updating($dragOffset) { value, state, _ in state = value.translation }
@@ -242,26 +226,6 @@ struct PhotoCropView: View {
         }
     }
 
-    private func cornerHandle(sign: CGFloat, frame: CGSize, proxySize: CGSize,
-                              baseFrame: CGSize, scaled: CGSize) -> some View {
-        Color.clear
-            .frame(width: 44, height: 44)
-            .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 1)
-                .updating($cornerDrag) { value, state, _ in
-                    cornerSign = sign
-                    state = value.translation
-                }
-                .onEnded { value in
-                    frameScale = min(1, max(0.45, frameScale + sign * value.translation.width / max(1, baseFrame.width)))
-                    let newFrame = CGSize(width: baseFrame.width * frameScale,
-                                          height: baseFrame.height * frameScale)
-                    let offset = clampedOffset(scaled: scaled, frame: newFrame, translation: .zero)
-                    center = CGPoint(x: 0.5 - offset.width / scaled.width,
-                                     y: 0.5 - offset.height / scaled.height)
-                }, including: isSaving ? .none : .all)
-    }
-
     private func ratioChip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
@@ -305,7 +269,7 @@ struct PhotoCropView: View {
     private func confirm() {
         guard !isSaving, let cropSize = parsedCropSize else { return }
         let size = cropSize.cgSize
-        let scale = max(size.width / CGFloat(image.width), size.height / CGFloat(image.height)) * zoom / frameScale
+        let scale = max(size.width / CGFloat(image.width), size.height / CGFloat(image.height)) * zoom
         let scaled = CGSize(width: CGFloat(image.width) * scale, height: CGFloat(image.height) * scale)
         let offset = clampedOffset(scaled: scaled, frame: size, translation: .zero)
         let cropCenter = CGPoint(x: 0.5 - offset.width / scaled.width,
