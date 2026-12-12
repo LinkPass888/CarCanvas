@@ -20,88 +20,35 @@ struct CarPlayBrowserView: View {
     @State private var showRestoreAllConfirm = false
     @State private var isRespringing = false
     @State private var error: String?
-    @State private var selectedDeviceID: String?
 
-    private var selectedDevice: CarPlayDeviceProbe.Device? {
-        store.devices.first(where: { $0.id == selectedDeviceID }) ?? store.devices.first
-    }
-
-    /// The pairing list can fail to load while the cache scan succeeds. With no
-    /// known owner there is nothing to filter by, so every cache stays visible
-    /// rather than the list silently emptying.
+    /// Every cache is shown. Pairing records only name the current and previous
+    /// wallpaper; treating that as an exhaustive ownership list would hide the
+    /// other generated caches.
     private var currentFileNames: Set<String> {
-        let all = Set(store.targets.map(\.fileName)).union(edits.pending.map { $0.target.fileName })
-        guard let selectedDevice else { return all }
-        // A cache shared by two vehicles cannot be attributed to either.
-        let otherOwners = store.devices.filter { $0.id != selectedDevice.id }
-        return all.filter { name in
-            selectedDevice.ownsCacheFile(name) && !otherOwners.contains { $0.ownsCacheFile(name) }
-        }
+        Set(store.targets.map(\.fileName)).union(edits.pending.map { $0.target.fileName })
     }
 
-    private var hasSharedCache: Bool {
-        guard let selectedDevice else { return false }
-        let all = Set(store.targets.map(\.fileName)).union(edits.pending.map { $0.target.fileName })
-        return all.contains { name in
-            selectedDevice.ownsCacheFile(name) && store.devices.filter { $0.ownsCacheFile(name) }.count > 1
-        }
-    }
+    private var currentPending: [CacheEditStore.PendingEdit] { edits.pending }
 
-    private var currentPending: [CacheEditStore.PendingEdit] {
-        edits.pending.filter { currentFileNames.contains($0.target.fileName) }
-    }
+    private var currentBackups: [HistoryStore.OriginalBackup] { history.originalBackups }
 
-    private var currentBackups: [HistoryStore.OriginalBackup] {
-        history.originalBackups.filter { currentFileNames.contains($0.cacheFileName) }
-    }
-
-    private var currentBackupFailures: [String] {
-        history.backupFailures.filter { currentFileNames.contains($0) }
-    }
+    private var currentBackupFailures: [String] { history.backupFailures }
 
     // Include a staged restore whose exact backed-up filename is absent.
     private var displayedTargets: [WallpaperTarget] {
         var targets = store.targets
         let known = Set(targets.map(\.path))
         for edit in edits.pending where !known.contains(edit.target.path) { targets.append(edit.target) }
-        return targets.filter { currentFileNames.contains($0.fileName) }.sorted { $0.path < $1.path }
+        return targets.sorted { $0.path < $1.path }
     }
 
     var body: some View {
         List {
-            if !store.devices.isEmpty {
-                Section {
-                    Menu {
-                        Picker(L("VEHICLE_MENU"), selection: Binding(
-                            get: { selectedDevice?.id ?? "" }, set: { selectedDeviceID = $0 })) {
-                            ForEach(store.devices) { device in
-                                Text(device.name).tag(device.id)
-                            }
-                        }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text(selectedDevice?.name ?? L("VEHICLE_MENU")).lineLimit(1)
-                            Image(systemName: "chevron.down").font(.caption)
-                        }.font(.body).frame(height: 28)
-                    }
-                    .disabled(store.devices.count <= 1 || edits.isWorking || store.isLoading || isPreparingCrop
-                              || showPhotoPicker || preparedCrop != nil || cropSelection != nil)
-                }
-            }
             Section {
                 if store.isLoading || (!edits.isReady && edits.loadError == nil) { ProgressView(L("BROWSER_LOADING")) }
                 if let loadError = edits.loadError { Text(loadError).font(.caption).foregroundStyle(.red) }
-                if !store.isLoading {
-                    if let deviceError = store.deviceError {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(L("VEHICLE_RECORDS_UNAVAILABLE") + " " + deviceError)
-                            Text(L("VEHICLE_UNKNOWN_OWNER"))
-                        }.font(.caption).foregroundStyle(.red)
-                    } else if hasSharedCache {
-                        Text(L("VEHICLE_SHARED_CACHE")).font(.caption).foregroundStyle(.secondary)
-                    } else if displayedTargets.isEmpty {
-                        Text(L("BROWSER_WALLPAPER_CACHE_EMPTY")).foregroundStyle(.secondary)
-                    }
+                if !store.isLoading && displayedTargets.isEmpty {
+                    Text(L("BROWSER_WALLPAPER_CACHE_EMPTY")).foregroundStyle(.secondary)
                 }
                 ForEach(displayedTargets) { target in
                     CacheTargetRow(target: target, image: preview(for: target), byteCount: byteCount(for: target),
@@ -259,16 +206,14 @@ struct CarPlayBrowserView: View {
     }
 
     private func canPick(_ target: WallpaperTarget) -> Bool {
-        currentFileNames.contains(target.fileName)
-            && edits.isReady && !edits.isWorking && !store.isLoading && !isPreparingCrop
+        edits.isReady && !edits.isWorking && !store.isLoading && !isPreparingCrop
             && !showPhotoPicker && preparedCrop == nil && cropSelection == nil
             && store.targets.contains(where: { $0.path == target.path })
             && !history.backupFailures.contains(target.fileName)
     }
 
     private func canRestore(_ target: WallpaperTarget) -> Bool {
-        currentFileNames.contains(target.fileName)
-            && edits.isReady && !edits.isWorking && !store.isLoading && !isPreparingCrop && !hasPending(target)
+        edits.isReady && !edits.isWorking && !store.isLoading && !isPreparingCrop && !hasPending(target)
             && edits.appliedTargets.contains(where: { $0.path == target.path })
             && history.originalBackups.contains(where: { $0.cacheFileName == target.fileName })
             && !history.backupFailures.contains(target.fileName)
@@ -390,8 +335,6 @@ final class CarPlayBrowserStore: ObservableObject {
     @Published private(set) var thumbnails: [String: CGImage] = [:]
     @Published private(set) var pixelSizes: [String: CGSize] = [:]
     @Published private(set) var cacheDirectory: String?
-    @Published private(set) var devices: [CarPlayDeviceProbe.Device] = []
-    @Published private(set) var deviceError: String?
     @Published var error: String?
     @Published private(set) var isLoading = false
 
@@ -427,10 +370,7 @@ final class CarPlayBrowserStore: ObservableObject {
         thumbnails = [:]
         pixelSizes = [:]
         error = nil
-        if !keepTargets {
-            targets = []; cacheDirectory = nil
-            devices = []; deviceError = nil
-        }
+        if !keepTargets { targets = []; cacheDirectory = nil }
     }
 
     func load(forceRefresh: Bool = false) async {
@@ -464,17 +404,6 @@ final class CarPlayBrowserStore: ObservableObject {
         isLoading = true
         error = nil
         let task = Task { @MainActor in
-            // Pairing records are a separate, slower route than the cache scan.
-            // A failure here must never hide caches the scan already found.
-            do {
-                let paired = try await Task.detached(priority: .userInitiated) {
-                    if refresh { Hotd0gAccess.invalidate() }
-                    return try CarPlayDeviceProbe.devices()
-                }.value
-                if currentRevision == revision { devices = paired; deviceError = nil }
-            } catch {
-                if currentRevision == revision { devices = []; deviceError = error.localizedDescription }
-            }
             do {
                 let snapshot = try await Task.detached(priority: .userInitiated) {
                     let resolved = try ContainerResolver().resolve(forceRefresh: refresh)
