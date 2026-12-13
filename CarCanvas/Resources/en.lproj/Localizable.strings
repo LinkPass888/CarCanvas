@@ -99,7 +99,6 @@
 "SETTINGS_SECTION_CPBITMAP" = "CPBitmap";
 "SETTINGS_CHANNEL_ORDER" = "Channel order";
 "SETTINGS_CHANNEL_ORDER_FOOTER" = "Only the validated template fallback uses this order. Refresh previews on CarPlay to inspect the result. It does not alter the system reader/writer or your picked photos.";
-"SETTINGS_APP_GROUP_NONE" = "This build was signed without an App Group. Re-sign it with a tool that keeps com.apple.security.application-groups (Impactor, AltStore, SideStore, or your own profile). Any group name works - CarCanvas reads it from its signature.";
 "BROWSER_ITEM_DETAIL" = "%@ - %@ bytes";
 "SETTINGS_SECTION_SESSION" = "Session";
 "SETTINGS_LOGOUT" = "Log out now";

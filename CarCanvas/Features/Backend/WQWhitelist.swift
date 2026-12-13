@@ -63,7 +63,7 @@ enum WQWhitelist {
     /// intermediate directories. A genuinely absent fixed cache is valid empty
     /// state; permission errors and a replaced directory are never "empty".
     static func cacheDirectoryExists(_ directory: String) throws -> Bool {
-        guard WQAccess.hasActiveExtensionOnCurrentThread,
+        guard CacheAccess.hasActiveExtensionOnCurrentThread,
               isAllowedCacheDirectory(directory) else { throw CCError.outsideWhitelist(directory) }
         let suffix = "/" + cacheRelativePath
         var current = String(directory.dropLast(suffix.count))

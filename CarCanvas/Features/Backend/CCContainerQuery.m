@@ -163,7 +163,7 @@ int64_t CCConsumeContainerToken(NSString *token)
 }
 
 // class 7 == app bundle/container identifier query; this is the value the
-// original binary and worse_query both use for app identifiers.
+// original binary also uses for app identifiers.
 static void *CCRunQuery(NSString *bundleID, void **outObject)
 {
     const struct CCContainerAPI *api = CCAPI();

@@ -11,7 +11,6 @@ struct SettingsView: View {
     @State private var message: String?
     @State private var messageIsError = false
 
-    private var entitledGroups: [String] { WQAccess.shared.entitledGroups }
     private var appVersion: String {
         let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-"
@@ -52,12 +51,6 @@ struct SettingsView: View {
                 }
                 LabeledContent("Bundle", value: Bundle.main.bundleIdentifier ?? "-")
                     .font(.caption)
-                LabeledContent("App Group", value: WQAccess.shared.appGroupIdentifier ?? "NONE")
-                    .font(.caption)
-                if entitledGroups.isEmpty {
-                    Label(L("SETTINGS_APP_GROUP_NONE"), systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption).foregroundStyle(.orange)
-                }
             }
 
             Section {

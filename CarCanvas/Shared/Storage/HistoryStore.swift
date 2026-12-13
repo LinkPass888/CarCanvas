@@ -80,7 +80,7 @@ final class HistoryStore: ObservableObject {
 
     @discardableResult
     func ensureOriginal(for target: WallpaperTarget) throws -> OriginalBackup {
-        guard WQAccess.hasActiveExtensionOnCurrentThread else { throw CCError.backupFailed }
+        guard CacheAccess.hasActiveExtensionOnCurrentThread else { throw CCError.backupFailed }
         return try storageQueue.sync {
             do {
                 let directory = URL(fileURLWithPath: target.path).deletingLastPathComponent().path
@@ -118,7 +118,7 @@ final class HistoryStore: ObservableObject {
     }
 
     func originalBackup(for cacheFileName: String) throws -> OriginalBackup? {
-        guard WQAccess.hasActiveExtensionOnCurrentThread else { throw CCError.backupFailed }
+        guard CacheAccess.hasActiveExtensionOnCurrentThread else { throw CCError.backupFailed }
         return try storageQueue.sync {
             guard backupIndexReadable else { throw CCError.backupFailed }
             return storedBackups.first(where: { $0.cacheFileName == cacheFileName })
@@ -128,7 +128,7 @@ final class HistoryStore: ObservableObject {
     func backupData(for backup: OriginalBackup) throws -> Data {
         // In particular, a queued restore cannot keep a payload captured before
         // cleanup and re-create the old cache after its backing record was purged.
-        guard WQAccess.hasActiveExtensionOnCurrentThread else { throw CCError.backupFailed }
+        guard CacheAccess.hasActiveExtensionOnCurrentThread else { throw CCError.backupFailed }
         return try storageQueue.sync {
             guard backupIndexReadable, storedBackups.contains(backup) else { throw CCError.backupFailed }
             do {
@@ -151,7 +151,7 @@ final class HistoryStore: ObservableObject {
     /// Prepare and byte-verify ALL local copies (including legacy files and the
     /// index) before CacheWriter deletes even the first system file.
     func prepareBackupPurge() throws -> BackupPurge {
-        guard WQAccess.hasActiveExtensionOnCurrentThread else { throw CCError.backupFailed }
+        guard CacheAccess.hasActiveExtensionOnCurrentThread else { throw CCError.backupFailed }
         return try storageQueue.sync {
             let manager = FileManager.default
             let temporary = manager.temporaryDirectory.appendingPathComponent("cc-backups-clear-\(UUID().uuidString)", isDirectory: true)
@@ -173,7 +173,7 @@ final class HistoryStore: ObservableObject {
     /// Called only after the whitelisted system cache is successfully empty.
     /// Exports/history.json and settings are intentionally untouched.
     func purgeOriginalBackups(using prepared: BackupPurge) throws {
-        guard WQAccess.hasActiveExtensionOnCurrentThread else { throw CCError.backupFailed }
+        guard CacheAccess.hasActiveExtensionOnCurrentThread else { throw CCError.backupFailed }
         try storageQueue.sync {
             let manager = FileManager.default
             var beganRemoval = false

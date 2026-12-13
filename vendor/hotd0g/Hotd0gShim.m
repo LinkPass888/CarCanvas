@@ -1093,6 +1093,56 @@ static NSDictionary *hd_fid_grant(NSString *path) {
     return GrantFid(inode);
 }
 
+/// Application containers and Media live outside Library, so neither the fid
+/// route nor a plain bookmark reaches them. They are reached the way WCLab does
+/// it: the PhotosFileProvider resolves a relative item, and four levels up from
+/// the provider's own root lands on /private/var/mobile/Containers.
+static NSString *const HDContainersRoot = @"/private/var/mobile/Containers";
+static NSString *const HDMediaRoot = @"/private/var/mobile/Media";
+static NSString *const HDPhotosProvider = @"com.apple.mobileslideshow.PhotosFileProvider";
+
+static NSDictionary *hd_traverse_grant(NSString *path) {
+    NSString *item = nil;
+    if ([path isEqualToString:HDContainersRoot]) {
+        // The whole container tree: with this one grant every path below it
+        // opens directly, which is what enumerating a container needs.
+        item = @"../../../../";
+    } else if ([path hasPrefix:[HDContainersRoot stringByAppendingString:@"/"]]) {
+        item = [@"../../../../" stringByAppendingString:
+                [path substringFromIndex:HDContainersRoot.length + 1]];
+    } else if ([path isEqualToString:HDMediaRoot]) {
+        item = @"../../../../../Media";
+    } else if ([path hasPrefix:[HDMediaRoot stringByAppendingString:@"/"]]) {
+        item = [@"../../../../../Media" stringByAppendingString:
+                [path substringFromIndex:HDMediaRoot.length]];
+    } else {
+        return @{ @"ok": @NO, @"stage": @"path",
+                  @"detail": @"no traversal mapping for this path" };
+    }
+
+    NSDictionary *grant = ProbeProviderDomain(HDPhotosProvider, @"", item, 8);
+    if (![grant[@"ok"] boolValue]) return grant;
+
+    // A token that resolves to our own container is still a failure. Only a
+    // handle that really opens the target counts.
+    int fd = open(path.fileSystemRepresentation, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (fd < 0 && errno == ENOTDIR) {
+        fd = open(path.fileSystemRepresentation, O_RDONLY | O_CLOEXEC);
+    }
+    if (fd < 0) {
+        int code = errno;
+        typedef int (*release_fn)(int64_t);
+        release_fn release = (release_fn)dlsym(RTLD_DEFAULT, "sandbox_extension_release");
+        if (release) release([grant[@"handle"] longLongValue]);
+        return @{ @"ok": @NO, @"stage": @"open", @"errnoValue": @(code),
+                  @"detail": [NSString stringWithFormat:@"token does not open the target (%@)",
+                              ErrnoDetail(code)] };
+    }
+    close(fd);
+    L(@"grant(traverse): %@ -> %@", path, grant[@"path"] ?: @"?");
+    return grant;
+}
+
 static NSDictionary *hd_bookmark_grant(NSString *path) {
     struct stat status;
     if (lstat(path.fileSystemRepresentation, &status) != 0) {
@@ -1140,6 +1190,12 @@ NSDictionary *hd_grant_path(NSString *path) {
     if ([canonical isEqualToString:@"/private/var/mobile/Library"] ||
         [canonical hasPrefix:@"/private/var/mobile/Library/"]) {
         return hd_fid_grant(canonical);
+    }
+    if ([canonical isEqualToString:HDContainersRoot] ||
+        [canonical hasPrefix:[HDContainersRoot stringByAppendingString:@"/"]] ||
+        [canonical isEqualToString:HDMediaRoot] ||
+        [canonical hasPrefix:[HDMediaRoot stringByAppendingString:@"/"]]) {
+        return hd_traverse_grant(canonical);
     }
     return hd_bookmark_grant(canonical);
 }

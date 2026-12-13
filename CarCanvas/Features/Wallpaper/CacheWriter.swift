@@ -16,7 +16,7 @@ final class CacheWriter {
                          channelOrder: CPBitmapTemplate.ChannelOrder) throws -> [CacheEditStore.PreparedRestore] {
         guard !backups.isEmpty, Set(backups.map(\.cacheFileName)).count == backups.count else { throw CCError.backupFailed }
         let resolved = try ContainerResolver().resolve()
-        return try WQAccess.shared.withAccess(containerPath: resolved.containerPath) {
+        return try CacheAccess.shared.withAccess(containerPath: resolved.containerPath) {
             guard try WQWhitelist.cacheDirectoryExists(resolved.cacheDirectory) else { throw CCError.cacheNotFound }
             let files = try ContainerResolver.cacheFiles(in: resolved.cacheDirectory)
             let service = WallpaperService(channelOrder: channelOrder)
@@ -61,7 +61,7 @@ final class CacheWriter {
               WQWhitelist.isAllowedCacheFile(target.path, in: resolved.cacheDirectory) else {
             throw failure(L("CACHE_EDIT_TARGET_CHANGED"))
         }
-        try WQAccess.shared.withAccess(containerPath: resolved.containerPath) {
+        try CacheAccess.shared.withAccess(containerPath: resolved.containerPath) {
             let edits = CacheEditStore.shared
             try edits.validatePending(edit)
             guard try WQWhitelist.cacheDirectoryExists(resolved.cacheDirectory) else { throw CCError.cacheNotFound }
@@ -113,7 +113,7 @@ final class CacheWriter {
         let resolved = try ContainerResolver().resolve(forceRefresh: true)
         var changed = false
         defer { if changed { announceCacheChange() } }
-        return try WQAccess.shared.withAccess(containerPath: resolved.containerPath) {
+        return try CacheAccess.shared.withAccess(containerPath: resolved.containerPath) {
             let targets = try ContainerResolver.cacheFiles(in: resolved.cacheDirectory)
             let manager = FileManager.default
             let temporary = manager.temporaryDirectory.appendingPathComponent("cc-cache-clear-\(UUID().uuidString)", isDirectory: true)

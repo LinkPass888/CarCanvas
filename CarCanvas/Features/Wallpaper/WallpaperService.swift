@@ -40,7 +40,7 @@ final class WallpaperService {
 
     private func originalReference(for selected: WallpaperTarget) throws -> (data: Data, size: CGSize) {
         let resolved = try ContainerResolver().resolve()
-        return try WQAccess.shared.withAccess(containerPath: resolved.containerPath) {
+        return try CacheAccess.shared.withAccess(containerPath: resolved.containerPath) {
             let files = try ContainerResolver.cacheFiles(in: resolved.cacheDirectory)
             guard let current = files.first(where: {
                 $0.path == selected.path && $0.fileName == selected.fileName && $0.appearance == selected.appearance
@@ -107,7 +107,7 @@ final class WallpaperService {
     func previewImage(for target: WallpaperTarget, resolved: ContainerResolver.Resolved,
                       onPixelSize: ((CGSize?) -> Void)? = nil) -> CGImage? {
         do {
-            return try WQAccess.shared.withAccess(containerPath: resolved.containerPath) {
+            return try CacheAccess.shared.withAccess(containerPath: resolved.containerPath) {
                 guard try WQWhitelist.cacheDirectoryExists(resolved.cacheDirectory),
                       try ContainerResolver.cacheFiles(in: resolved.cacheDirectory).contains(where: { $0.path == target.path && $0.byteCount > 0 && $0.byteCount <= 256 * 1024 * 1024 }) else {
                     throw CCError.templateUnreadable(target.fileName)

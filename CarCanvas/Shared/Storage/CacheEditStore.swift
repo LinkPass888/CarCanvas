@@ -274,7 +274,7 @@ final class CacheEditStore: ObservableObject {
 
     /// Re-read the durable record/payload at WRITE-SCOPE time, not at pick time.
     func replacementData(for edit: PendingEdit) throws -> Data {
-        guard WQAccess.hasActiveExtensionOnCurrentThread else { throw CCError.verificationFailed }
+        guard CacheAccess.hasActiveExtensionOnCurrentThread else { throw CCError.verificationFailed }
         return try storageQueue.sync {
             guard indexReadable, stored.pending.contains(edit), edit.action == .replace else { throw CCError.verificationFailed }
             let data = try localData(edit.payloadFileName)
@@ -291,7 +291,7 @@ final class CacheEditStore: ObservableObject {
 
     /// The writer rolls its single file back if this durable checkpoint fails.
     func complete(_ edit: PendingEdit, payload: Data) throws {
-        guard WQAccess.hasActiveExtensionOnCurrentThread else { throw CCError.verificationFailed }
+        guard CacheAccess.hasActiveExtensionOnCurrentThread else { throw CCError.verificationFailed }
         try storageQueue.sync {
             guard stored.pending.contains(edit) else { throw CCError.verificationFailed }
             var updated = stored
@@ -317,7 +317,7 @@ final class CacheEditStore: ObservableObject {
 
     /// A persisted flag is not proof that a regenerated cache is still custom.
     func reconcile(with resolved: ContainerResolver.Resolved) throws {
-        try WQAccess.shared.withAccess(containerPath: resolved.containerPath) {
+        try CacheAccess.shared.withAccess(containerPath: resolved.containerPath) {
             let files = try ContainerResolver.cacheFiles(in: resolved.cacheDirectory)
             let paths = Set(files.map(\.path))
             let snapshot = storageQueue.sync { stored }

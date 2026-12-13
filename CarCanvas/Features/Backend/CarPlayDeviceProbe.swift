@@ -3,7 +3,7 @@ import Foundation
 /// Reads saved CarPlay devices and their explicit wallpaper references.
 ///
 /// The pairing list lives in `/var/mobile/Library/Preferences/com.apple.carplay.plist`,
-/// which is outside every app container. The container-scoped `worse_query`
+/// which is outside every app container. A container-scoped extension
 /// extension is refused there (EPERM) and `cfprefsd` will not serve the domain,
 /// so the read goes through hotd0g, which is not container-limited. A refused
 /// read is never reported as "no devices": the caller keeps the unfiltered list.

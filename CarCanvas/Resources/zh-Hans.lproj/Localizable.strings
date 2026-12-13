@@ -99,7 +99,6 @@
 "SETTINGS_SECTION_CPBITMAP" = "CPBitmap";
 "SETTINGS_CHANNEL_ORDER" = "通道顺序";
 "SETTINGS_CHANNEL_ORDER_FOOTER" = "仅经过校验的模板回退路径使用此通道顺序。请在 CarPlay 页刷新预览检查结果；不会改变系统读写器或你选取的照片。";
-"SETTINGS_APP_GROUP_NONE" = "此版本签名时没有包含 App Group。请用能保留 com.apple.security.application-groups 的工具重新签名（Impactor、AltStore、SideStore 或你自己的 profile）。组名随意 —— CarCanvas 会从签名里读取。";
 "BROWSER_ITEM_DETAIL" = "%@ - %@ 字节";
 "SETTINGS_SECTION_SESSION" = "会话";
 "SETTINGS_LOGOUT" = "立即注销";

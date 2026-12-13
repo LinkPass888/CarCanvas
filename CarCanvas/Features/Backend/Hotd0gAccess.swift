@@ -2,15 +2,14 @@ import Foundation
 
 /// Reads CarPlay's pairing list through the vendored hotd0g primitive.
 ///
-/// The file lives in `/private/var/mobile/Library/Preferences`, which the
-/// container-scoped `worse_query` extension cannot reach. hotd0g resolves a
-/// forged FileProvider item through `siriactionsd`, and for anything under
-/// `Library` it grants the *parent directory* by inode rather than trying to
-/// bookmark the file itself — a bookmark of that path is refused with EPERM.
+/// The file lives in `/private/var/mobile/Library/Preferences`, outside every
+/// app container. hotd0g resolves a forged FileProvider item through
+/// `siriactionsd`, and for anything under `Library` it grants the *parent
+/// directory* by inode rather than trying to bookmark the file itself — a
+/// bookmark of that path is refused with EPERM.
 ///
-/// Only this one fixed preference file is ever read. Cache reads and writes
-/// stay on `worse_query`, so losing this primitive costs the vehicle list and
-/// never the editor.
+/// Only this one fixed preference file is ever read here; cache reads and
+/// writes go through `CacheAccess`.
 enum Hotd0gAccess {
     /// The single preference file, under the `/private` spelling hotd0g uses.
     static let carPlayPreferencesPath = "/private/var/mobile/Library/Preferences/com.apple.carplay.plist"

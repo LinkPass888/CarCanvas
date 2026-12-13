@@ -99,7 +99,6 @@
 "SETTINGS_SECTION_CPBITMAP" = "CPBitmap";
 "SETTINGS_CHANNEL_ORDER" = "チャンネル順";
 "SETTINGS_CHANNEL_ORDER_FOOTER" = "検証済みのテンプレートへのフォールバックだけがこの順序を使います。CarPlay のプレビューを更新して確認してください。システムの読み書きや選んだ写真には影響しません。";
-"SETTINGS_APP_GROUP_NONE" = "このビルドには App Group が署名されていません。com.apple.security.application-groups を保持するツール（Impactor、AltStore、SideStore、または自分の profile）で再署名してください。グループ名は任意です — CarCanvas は署名から読み取ります。";
 "BROWSER_ITEM_DETAIL" = "%@ - %@ バイト";
 "SETTINGS_SECTION_SESSION" = "セッション";
 "SETTINGS_LOGOUT" = "今すぐログアウト";

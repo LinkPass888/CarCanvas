@@ -35,7 +35,7 @@ NSArray<NSDictionary<NSString *, NSString *> *> * _Nonnull CCContainerEnumerate(
 BOOL CCContainerQueryIsAvailable(void);
 
 /// Consumes a token produced by CCContainerLookup and returns a handle usable
-/// with worse_query_release(). Returns a negative value on failure.
+/// with sandbox_extension_release(). Returns a negative value on failure.
 int64_t CCConsumeContainerToken(NSString *token);
 
 NS_ASSUME_NONNULL_END

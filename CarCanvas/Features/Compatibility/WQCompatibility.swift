@@ -1,8 +1,8 @@
 import Foundation
 
-/// Compatibility policy for the worse_query backend.
+/// Compatibility policy for the hotd0g backend.
 ///
-/// The upstream PoC (forcequitOS/worse_query) states support for
+/// hotd0g states support for
 /// "iOS 26.0 - 26.7.2 / 27.2". Downstream projects report a slightly wider
 /// iOS 27 range in practice (WQFiles: tested on 27.0.1, 27.2.1 and a 27.3
 /// beta; Regitela: 27.0 - 27.2). Formal support, used by the status banner,

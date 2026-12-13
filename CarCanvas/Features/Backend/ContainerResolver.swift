@@ -49,7 +49,7 @@ final class ContainerResolver {
                 if isLoading {
                     // A synchronous callback must not wait for its own load.
                     guard loadingThread !== Thread.current,
-                          !WQAccess.hasActiveExtensionOnCurrentThread else {
+                          !CacheAccess.hasActiveExtensionOnCurrentThread else {
                         condition.unlock()
                         throw NSError(domain: "CarCanvas.ContainerResolver", code: 1,
                                       userInfo: [NSLocalizedDescriptionKey: "Recursive CarPlay container lookup."])
@@ -109,7 +109,7 @@ final class ContainerResolver {
 
     func resolve(forceRefresh: Bool = false) throws -> Resolved {
         try ContainerResolver.cache.value(forceRefresh: forceRefresh) {
-            try WQAccess.shared.preflight()
+            try CacheAccess.shared.preflight()
             return try resolveUncached()
         }
     }
@@ -201,7 +201,7 @@ final class ContainerResolver {
             throw CCError.outsideWhitelist(cacheDirectory)
         }
 
-        let files = try WQAccess.shared.withAccess(containerPath: container) {
+        let files = try CacheAccess.shared.withAccess(containerPath: container) {
             let targets = try Self.cacheFiles(in: cacheDirectory)
             HistoryStore.shared.backUpMissingOriginals(targets)
             return targets
@@ -221,12 +221,24 @@ final class ContainerResolver {
     /// Re-enumerate INSIDE the caller's existing scope before reading/writing.
     /// Only the fixed directory and whitelist-named regular files participate.
     static func cacheFiles(in directory: String) throws -> [WallpaperTarget] {
-        guard try WQWhitelist.cacheDirectoryExists(directory) else { return [] }
+        guard try WQWhitelist.cacheDirectoryExists(directory) else {
+            CCLog.info("cache directory absent: \(directory)")
+            return []
+        }
         let names = try FileManager.default.contentsOfDirectory(atPath: directory)
+        // Read-only diagnostics: an empty result is either an empty directory
+        // or names the whitelist rejects, and those need different fixes.
+        CCLog.info("cache directory entries: \(names.count)")
+        for name in names.sorted() {
+            CCLog.info("cache entry: \(name)")
+        }
         var targets: [WallpaperTarget] = []
         for name in names.sorted() {
             let path = directory + "/" + name
-            guard WQWhitelist.isAllowedCacheFile(path, in: directory) else { continue }
+            guard WQWhitelist.isAllowedCacheFile(path, in: directory) else {
+                CCLog.info("cache entry rejected by whitelist: \(name)")
+                continue
+            }
             var info = stat()
             guard lstat(path, &info) == 0 else {
                 let code = errno
@@ -256,7 +268,7 @@ final class ContainerResolver {
             return nil
         }
         lookup.probes += 1
-        let probe = WQAccess.shared.probeContainerIdentifier(candidate, mappedIdentifier: mappedIdentifier)
+        let probe = CacheAccess.shared.probeContainerIdentifier(candidate, mappedIdentifier: mappedIdentifier)
         if probe.grantAttempted { lookup.grantAttempts += 1 }
         if probe.grantSucceeded { lookup.grantsSucceeded += 1 }
         if let error = probe.error {
