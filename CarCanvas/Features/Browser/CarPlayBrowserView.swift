@@ -21,6 +21,7 @@ struct CarPlayBrowserView: View {
     @State private var showRestoreAllConfirm = false
     @State private var isRespringing = false
     @State private var error: String?
+    @State private var page = 0 // 0 wallpapers, 1 backups
 
     /// All cached files, filtered by nothing. The pairing record only names the
     /// current and previous wallpaper, so restricting the list to those would
@@ -57,11 +58,37 @@ struct CarPlayBrowserView: View {
         var targets = store.targets
         let known = Set(targets.map(\.path))
         for edit in edits.pending where !known.contains(edit.target.path) { targets.append(edit.target) }
-        return targets.sorted { $0.path < $1.path }
+        // Same filename prefix together, Light before Dark:
+        // CARWallpaperBlue-Light, CARWallpaperBlue-Dark, ...
+        return targets.sorted { a, b in
+            let ka = nameKey(a.fileName), kb = nameKey(b.fileName)
+            if ka.0 != kb.0 { return ka.0 < kb.0 }
+            if ka.1 != kb.1 { return ka.1 < kb.1 }
+            return a.fileName < b.fileName
+        }
+    }
+
+    private func nameKey(_ fileName: String) -> (String, Int) {
+        for (suffix, order) in [("-Light", 0), ("-Dark", 1)] {
+            if let range = fileName.range(of: suffix) {
+                return (String(fileName[..<range.lowerBound]), order)
+            }
+        }
+        return (fileName, 0)
     }
 
     var body: some View {
         List {
+            Section {
+                Picker("", selection: $page) {
+                    Text("\(L("BROWSER_TITLE")) \(displayedTargets.count)").tag(0)
+                    Text("\(L("BROWSER_BACKUPS")) \(currentBackups.count)").tag(1)
+                }
+                .pickerStyle(.segmented)
+                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                .listRowBackground(Color.clear)
+            }
+            if page == 0 {
             Section {
                 if store.isLoading || (!edits.isReady && edits.loadError == nil) { ProgressView(L("BROWSER_LOADING")) }
                 if let loadError = edits.loadError { Text(loadError).font(.caption).foregroundStyle(.red) }
@@ -73,17 +100,25 @@ struct CarPlayBrowserView: View {
                             .multilineTextAlignment(.center).foregroundStyle(.secondary)
                     }.frame(maxWidth: .infinity).padding(.vertical, 18)
                 }
-                ForEach(displayedTargets) { target in
-                    CacheTargetRow(target: target, image: preview(for: target), byteCount: byteCount(for: target),
-                                   pixelSize: pixelSize(for: target), status: status(for: target),
-                                   ownerLabel: ownerLabel(for: target.fileName),
-                                   statusIsPending: hasPending(target),
-                                   canPick: canPick(target), canRestore: canRestore(target),
-                                   canClear: hasPending(target) && edits.isReady && !edits.isWorking && !isPreparingCrop,
-                                   locked: locks.isLocked(target.fileName),
-                                   onPick: { pick(target) }, onRestore: { restore(target) },
-                                   onClear: { clear(target) }, onToggleLock: { toggleLock(target) })
+                if !displayedTargets.isEmpty {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12),
+                                        GridItem(.flexible(), spacing: 12)],
+                              alignment: .leading, spacing: 16) {
+                        ForEach(displayedTargets) { target in
+                            CacheTargetRow(target: target, image: preview(for: target), byteCount: byteCount(for: target),
+                                           pixelSize: pixelSize(for: target), status: status(for: target),
+                                           ownerLabel: ownerLabel(for: target.fileName),
+                                           statusIsPending: hasPending(target),
+                                           canPick: canPick(target), canRestore: canRestore(target),
+                                           canClear: hasPending(target) && edits.isReady && !edits.isWorking && !isPreparingCrop,
+                                           locked: locks.isLocked(target.fileName),
+                                           onPick: { pick(target) }, onRestore: { restore(target) },
+                                           onClear: { clear(target) }, onToggleLock: { toggleLock(target) })
+                        }
+                    }
                     .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 }
                 if edits.isWorking || isPreparingCrop { ProgressView(L("COMMON_PLEASE_WAIT")) }
             } header: {
@@ -95,6 +130,7 @@ struct CarPlayBrowserView: View {
                         .font(.caption).foregroundStyle(.secondary).textCase(nil)
                 }
             }
+            } else {
             Section {
                 if currentBackups.isEmpty {
                     Text(L("HISTORY_BACKUP_EMPTY")).foregroundStyle(.secondary)
@@ -107,7 +143,7 @@ struct CarPlayBrowserView: View {
                             .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
                         VStack(alignment: .leading, spacing: 3) {
                             Text(backup.cacheFileName)
-                                .font(.caption.monospaced()).lineLimit(1).truncationMode(.middle)
+                                .font(.caption.monospaced()).lineLimit(1).truncationMode(.tail)
                             Text(backup.createdAt.formatted() + " · " + backupSourceLabel(backup))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
@@ -130,6 +166,7 @@ struct CarPlayBrowserView: View {
                                   || edits.isWorking || !edits.isReady || store.isLoading || isPreparingCrop
                                   || store.cacheDirectory == nil)
                 }.textCase(nil)
+            }
             }
         }
         .navigationTitle(L("ROOT_CARPLAY_WALLPAPER"))
@@ -338,7 +375,7 @@ private struct CacheTargetRow: View {
 
     var body: some View {
         let previewImage = image
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 6) {
             Button(action: onPick) {
                 Color(uiColor: .tertiarySystemFill)
                 .aspectRatio(16 / 9, contentMode: .fit)
@@ -383,22 +420,18 @@ private struct CacheTargetRow: View {
             .buttonStyle(.plain).disabled(!canPick)
             .accessibilityLabel(LF("CACHE_EDIT_PICK_FILE", target.fileName))
 
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(target.fileName)
-                        .font(.caption.monospaced()).lineLimit(1).truncationMode(.middle)
-                        .textSelection(.enabled)
-                    if let ownerLabel {
-                        Label(ownerLabel, systemImage: "car.fill")
-                            .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                    }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(target.fileName)
+                    .font(.caption2.monospaced()).lineLimit(1).truncationMode(.tail)
+                    .textSelection(.enabled)
+                Text(metaText).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                if let ownerLabel {
+                    Label(ownerLabel, systemImage: "car.fill")
+                        .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 }
-                Spacer(minLength: 8)
-                Text(metaText).font(.caption2).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.trailing)
             }
 
-            HStack(spacing: 10) {
+            HStack(spacing: 6) {
                 Button(action: onToggleLock) {
                     HStack(spacing: 6) {
                         Image(systemName: locked ? "lock.fill" : "lock.open.fill")
@@ -421,8 +454,8 @@ private struct CacheTargetRow: View {
                 }
                 .buttonStyle(.bordered).disabled(!canClear)
             }
-            .font(.footnote)
-            .controlSize(.regular)
+            .font(.caption)
+            .controlSize(.small)
             .buttonBorderShape(.roundedRectangle(radius: 10))
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -430,7 +463,7 @@ private struct CacheTargetRow: View {
     private var metaText: String {
         let size = pixelSize.map { "\(Int($0.width)) × \(Int($0.height))" } ?? "—"
         let bytes = ByteCountFormatter.string(fromByteCount: Int64(byteCount), countStyle: .file)
-        return size + "\n" + bytes
+        return size + " · " + bytes
     }
 }
 
