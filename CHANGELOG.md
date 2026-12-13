@@ -2,6 +2,21 @@
 
 **English** · [简体中文](CHANGELOG.zh.md) · [日本語](CHANGELOG.ja.md)
 
+## 3.0.1 — build 9
+
+### Added
+- **Lock wallpaper caches.** Each wallpaper can be locked against system cleanup, with a red lock button and a red lock badge on locked previews. Without locking, only 6 wallpaper files are cached; each locked file lets you keep one more, up to all 12. At most 6 can stay unlocked; any more are cleared by the system. The header shows the wallpaper total and locked/unlocked counts (red once 6 are unlocked), with Lock All and Unlock All.
+- **Backups tab.** Backups get their own bottom tab (Wallpapers / Backups / Settings) with a total count and Restore All. Long-press a backup for its preview and a Restore button to restore just that one. A backup is saved only the first time a file is read and never overwritten; backups stay even after their wallpaper is deleted.
+- **Respring prompt after clearing.** After clearing the CarPlay wallpaper cache, choose to respring now or later.
+
+### Changed
+- **Wallpaper layout.** Two-column grid sorted by filename (same prefix together, Light before Dark) with tail-truncated names. Tapping the image no longer replaces; Lock and Replace are equal-width text buttons with normal hit areas. Clear is an X at the preview's bottom-left, shown only after replacing. The applied badge no longer stays, and only dimensions are shown under the filename, not the cache file size.
+- **Backup sorting.** Backups are also sorted by filename, Light before Dark.
+- **Hints and guide.** The wallpaper tab and guide now explain downloading the cache and the locking rules: switch wallpapers in CarPlay first if none appear; the hint hides once all 12 are cached. The clear-cache confirmation now pops from its button.
+- **Vehicle identification removed.** The cache is not split per vehicle; everything is listed together and pairing records are no longer read.
+- **File access via hotd0g.** All file reads and writes go through hotd0g, and connections retry each combination directly instead of probing first.
+- **README cleanup.** Removed old-exploit notes (App Group signing requirement, worse_query credit, vehicle separation).
+
 ## 3.0.0 — build 8
 
 ### Added
