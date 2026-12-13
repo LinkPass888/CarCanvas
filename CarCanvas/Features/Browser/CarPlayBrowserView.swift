@@ -442,6 +442,7 @@ private struct CacheTargetRow: View {
                         .lineLimit(1).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
+                .tint(.red)
                 Button(action: onRestore) {
                     Text(L("WALLPAPER_RESTORE"))
                         .lineLimit(1).frame(maxWidth: .infinity)
