@@ -91,6 +91,8 @@ struct CarPlayBrowserView: View {
                     Text(L("BROWSER_TITLE"))
                     Text(L("CACHE_EDIT_PICK_HINT"))
                         .font(.caption).foregroundStyle(.secondary).textCase(nil)
+                    Text(L("BROWSER_CACHE_HINT"))
+                        .font(.caption).foregroundStyle(.secondary).textCase(nil)
                 }
             }
             Section {

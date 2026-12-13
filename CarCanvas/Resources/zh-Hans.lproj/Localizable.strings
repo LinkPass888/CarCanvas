@@ -139,6 +139,7 @@
 "CACHE_EDIT_BUSY" = "另一个缓存操作尚未完成，请稍候。";
 "CACHE_EDIT_TARGET_CHANGED" = "所选缓存文件已变化或消失。请清空该待应用修改，刷新后重新选择当前文件。不会改写其他文件作为替代。";
 "CACHE_EDIT_PICK_HINT" = "点按预览为该文件选择照片，点“应用”之前仅在本地暂存。“清空”只撤销待应用照片或恢复，不删除系统缓存。";
+"BROWSER_CACHE_HINT" = "看不到壁纸时，先在 CarPlay 上切换壁纸来下载缓存。不锁定只能缓存 6 个壁纸文件，每锁定一个可以多存一个，最多 12 个全部存入。";
 "CACHE_EDIT_PICK_FILE" = "为 %@ 选择照片";
 "CACHE_EDIT_CLEAR" = "清空";
 "CACHE_EDIT_PENDING_REPLACE" = "替换待应用";

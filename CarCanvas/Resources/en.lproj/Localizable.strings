@@ -139,6 +139,7 @@
 "CACHE_EDIT_BUSY" = "Another cache operation is still running. Please wait.";
 "CACHE_EDIT_TARGET_CHANGED" = "The selected cache file changed or disappeared. Clear its pending edit, refresh and select the current file again. No other file will be substituted.";
 "CACHE_EDIT_PICK_HINT" = "Tap a preview to choose a photo for that file only. Changes are staged locally until Apply. Clear cancels a pending photo or restore without deleting the system cache.";
+"BROWSER_CACHE_HINT" = "If no wallpapers appear, switch wallpapers in CarPlay first to download the cache. Without locking, only 6 wallpaper files are cached; each locked file lets you keep one more, up to all 12.";
 "CACHE_EDIT_PICK_FILE" = "Choose a photo for %@";
 "CACHE_EDIT_CLEAR" = "Clear";
 "CACHE_EDIT_PENDING_REPLACE" = "Replacement pending Apply";
