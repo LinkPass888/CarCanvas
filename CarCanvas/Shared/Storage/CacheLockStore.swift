@@ -1,18 +1,17 @@
 import Foundation
 
-/// Per-file "user-immutable" lock on the CarPlay wallpaper cache.
+/// Snapshot of which cache files carry the user-immutable flag.
 ///
-/// A locked file carries the BSD `UF_IMMUTABLE` flag. While set, the system
-/// will not overwrite that cache entry, so a wallpaper replaced through
-/// CarCanvas stays replaced until the user unlocks it again. The flag is
-/// read and written through the hotd0g shim, inside the same container scope
-/// as every other cache operation.
+/// A locked file cannot be overwritten by the system, so a wallpaper
+/// replaced through CarCanvas stays replaced until the user unlocks it.
+/// The disk side lives in `CacheLockFile`; this class only holds the
+/// main-actor snapshot the UI reads.
 @MainActor
 final class CacheLockStore: ObservableObject {
     static let shared = CacheLockStore()
 
     /// Locked filenames observed at the last refresh.
-    @Published private(set) var lockedFileNames: Set<String> = []
+    @Published var lockedFileNames: Set<String> = []
 
     private init() {}
 
@@ -25,8 +24,14 @@ final class CacheLockStore: ObservableObject {
         else { lockedFileNames.remove(fileName) }
     }
 
-    // MARK: - Bridging
+    func setAll(_ fileNames: Set<String>) {
+        lockedFileNames = fileNames
+    }
+}
 
+/// Disk side of the cache lock. These run inside a container scope on
+/// whatever thread holds it, so they are deliberately not main-actor bound.
+enum CacheLockFile {
     /// Reads the immutable flag of one cache file. Called inside a scope.
     static func readLocked(_ path: String) -> Bool? {
         let result = hd_file_flags(path)
@@ -39,7 +44,7 @@ final class CacheLockStore: ObservableObject {
     static func apply(_ path: String, locked: Bool) throws {
         let result = hd_set_file_locked(path, locked)
         guard bool(result, "ok") else {
-            let detail = string(result, "detail") ?? string(result, "detail") ?? "unknown"
+            let detail = string(result, "detail") ?? "unknown"
             CCLog.error("lock change failed for \(path): \(detail)")
             throw CCError.fileLockFailed((path as NSString).lastPathComponent, detail)
         }

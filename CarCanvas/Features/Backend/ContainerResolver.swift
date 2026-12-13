@@ -224,9 +224,11 @@ final class ContainerResolver {
     static func refreshLockState(for targets: [WallpaperTarget]) {
         var locked: Set<String> = []
         for target in targets {
-            if CacheLockStore.readLocked(target.path) == true { locked.insert(target.fileName) }
+            if CacheLockFile.readLocked(target.path) == true { locked.insert(target.fileName) }
         }
-        DispatchQueue.main.async { CacheLockStore.shared.lockedFileNames = locked }
+        DispatchQueue.main.async {
+            CacheLockStore.shared.setAll(locked)
+        }
     }
 
     /// Re-enumerate INSIDE the caller's existing scope before reading/writing.

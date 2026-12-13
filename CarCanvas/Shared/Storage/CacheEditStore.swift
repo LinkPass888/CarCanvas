@@ -269,7 +269,7 @@ final class CacheEditStore: ObservableObject {
                 guard try WQWhitelist.cacheDirectoryExists(resolved.cacheDirectory) else { throw CCError.cacheNotFound }
                 let files = try ContainerResolver.cacheFiles(in: resolved.cacheDirectory)
                 guard files.contains(where: { $0.path == target.path }) else { throw CCError.cacheNotFound }
-                try CacheLockStore.apply(target.path, locked: locked)
+                try CacheLockFile.apply(target.path, locked: locked)
             }
         }.value
     }
