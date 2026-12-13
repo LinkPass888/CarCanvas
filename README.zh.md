@@ -41,7 +41,6 @@ https://linkpass888.github.io/Sideload/source.json
 
 ## 已知限制
 
-- **按车机区分依赖 hotd0g。** CarPlay 的配对记录位于 `/var/mobile/Library/Preferences/com.apple.carplay.plist`，不在任何应用容器内，需要通过 vendored 的 [hotd0g](https://github.com/lostfnm/hotd0g) 读取，它不受容器限制。如果读取失败（该漏洞被修补，或设备拒绝），车机菜单会隐藏，所有缓存一起列出；壁纸替换、裁切、备份与恢复都不受影响。
 - **最多 6 个缓存壁纸。** CarPlay 只保留当前在壁纸选择器中选中的壁纸，因此缓存目录最多有 6 个文件，而不是历史上用过的全部壁纸。
 
 ## 备份与维护

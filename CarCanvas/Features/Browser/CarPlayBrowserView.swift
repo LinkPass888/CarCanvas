@@ -31,26 +31,24 @@ struct CarPlayBrowserView: View {
         Set(store.targets.map(\.fileName)).union(edits.pending.map { $0.target.fileName })
     }
 
-    /// The vehicle name the pairing record associates with a cache, or nil
-    /// when the record does not name that wallpaper.
-    private func ownerLabel(for fileName: String) -> String? {
-        guard !store.devices.isEmpty else { return nil }
-        let owners = store.devices.filter { $0.ownsCacheFile(fileName) }
-        if owners.count == 1 { return owners.first?.name }
-        if owners.count > 1 { return owners.first?.name }
-        return nil
-    }
-
     private var currentPending: [CacheEditStore.PendingEdit] {
         edits.pending.filter { currentFileNames.contains($0.target.fileName) }
     }
 
     private var currentBackups: [HistoryStore.OriginalBackup] {
-        history.originalBackups.filter { currentFileNames.contains($0.cacheFileName) }
+        // Every backup ever read stays listed, even after its wallpaper
+        // file is gone from the cache.
+        history.originalBackups
+            .sorted { a, b in
+                let ka = nameKey(a.cacheFileName), kb = nameKey(b.cacheFileName)
+                if ka.0 != kb.0 { return ka.0 < kb.0 }
+                if ka.1 != kb.1 { return ka.1 < kb.1 }
+                return a.cacheFileName < b.cacheFileName
+            }
     }
 
     private var currentBackupFailures: [String] {
-        history.backupFailures.filter { currentFileNames.contains($0) }
+        history.backupFailures
     }
 
     // Include a staged restore whose exact backed-up filename is absent.
@@ -107,7 +105,6 @@ struct CarPlayBrowserView: View {
                         ForEach(displayedTargets) { target in
                             CacheTargetRow(target: target, image: preview(for: target), byteCount: byteCount(for: target),
                                            pixelSize: pixelSize(for: target), status: status(for: target),
-                                           ownerLabel: ownerLabel(for: target.fileName),
                                            statusIsPending: hasPending(target),
                                            canPick: canPick(target), canRestore: canRestore(target),
                                            canClear: hasPending(target) && edits.isReady && !edits.isWorking && !isPreparingCrop,
@@ -362,7 +359,6 @@ private struct CacheTargetRow: View {
     let byteCount: Int
     let pixelSize: CGSize?
     let status: String?
-    let ownerLabel: String?
     let statusIsPending: Bool
     let canPick: Bool
     let canRestore: Bool
@@ -419,40 +415,38 @@ private struct CacheTargetRow: View {
             }
             .buttonStyle(.plain).disabled(!canPick)
             .accessibilityLabel(LF("CACHE_EDIT_PICK_FILE", target.fileName))
+            .overlay(alignment: .bottomLeading) {
+                if statusIsPending {
+                    Button(action: onClear) {
+                        Image(systemName: "xmark")
+                            .font(.footnote.weight(.semibold)).foregroundStyle(.white)
+                            .frame(width: 32, height: 32)
+                            .background(.black.opacity(0.45), in: Circle())
+                            .padding(8)
+                    }
+                    .buttonStyle(.plain).disabled(!canClear)
+                    .accessibilityLabel(L("CACHE_EDIT_CLEAR"))
+                }
+            }
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(target.fileName)
                     .font(.caption2.monospaced()).lineLimit(1).truncationMode(.tail)
                     .textSelection(.enabled)
                 Text(metaText).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                if let ownerLabel {
-                    Label(ownerLabel, systemImage: "car.fill")
-                        .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                }
             }
 
             HStack(spacing: 6) {
                 Button(action: onToggleLock) {
-                    HStack(spacing: 6) {
-                        Image(systemName: locked ? "lock.fill" : "lock.open.fill")
-                        Text(locked ? L("CACHE_UNLOCK") : L("CACHE_LOCK"))
-                    }.frame(maxWidth: .infinity)
+                    Text(locked ? L("CACHE_UNLOCK") : L("CACHE_LOCK"))
+                        .lineLimit(1).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
                 Button(action: onRestore) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "arrow.uturn.backward")
-                        Text(L("WALLPAPER_RESTORE"))
-                    }.frame(maxWidth: .infinity)
+                    Text(L("WALLPAPER_RESTORE"))
+                        .lineLimit(1).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered).disabled(!canRestore)
-                Button(action: onClear) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "xmark")
-                        Text(L("CACHE_EDIT_CLEAR"))
-                    }.frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered).disabled(!canClear)
             }
             .font(.caption)
             .controlSize(.small)
@@ -477,8 +471,6 @@ final class CarPlayBrowserStore: ObservableObject {
     @Published private(set) var thumbnails: [String: CGImage] = [:]
     @Published private(set) var pixelSizes: [String: CGSize] = [:]
     @Published private(set) var cacheDirectory: String?
-    @Published private(set) var devices: [CarPlayDeviceProbe.Device] = []
-    @Published private(set) var deviceError: String?
     @Published var error: String?
     @Published private(set) var isLoading = false
 
@@ -516,7 +508,6 @@ final class CarPlayBrowserStore: ObservableObject {
         error = nil
         if !keepTargets {
             targets = []; cacheDirectory = nil
-            devices = []; deviceError = nil
         }
     }
 
@@ -551,17 +542,6 @@ final class CarPlayBrowserStore: ObservableObject {
         isLoading = true
         error = nil
         let task = Task { @MainActor in
-            // Pairing records are a separate, slower route than the cache scan.
-            // A failure here must never hide caches the scan already found.
-            do {
-                let paired = try await Task.detached(priority: .userInitiated) {
-                    if refresh { Hotd0gAccess.invalidate() }
-                    return try CarPlayDeviceProbe.devices()
-                }.value
-                if currentRevision == revision { devices = paired; deviceError = nil }
-            } catch {
-                if currentRevision == revision { devices = []; deviceError = error.localizedDescription }
-            }
             do {
                 let snapshot = try await Task.detached(priority: .userInitiated) {
                     let resolved = try ContainerResolver().resolve(forceRefresh: refresh)

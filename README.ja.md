@@ -41,7 +41,6 @@ https://linkpass888.github.io/Sideload/source.json
 
 ## 既知の制限
 
-- **車載機の区別は hotd0g に依存します。** CarPlay のペアリング記録は `/var/mobile/Library/Preferences/com.apple.carplay.plist` にあり、どのアプリコンテナにも属していません。vendored の [hotd0g](https://github.com/lostfnm/hotd0g) で読み取ります。これはコンテナの制限を受けません。読み取りに失敗した場合（脆弱性が修正された、またはデバイスが拒否した）、車載機メニューは非表示になり、すべてのキャッシュがまとめて表示されます。壁紙の置き換え、トリミング、バックアップ、復元には影響しません。
 - **キャッシュされる壁紙は最大 6 枚です。** CarPlay は壁紙ピッカーで現在選択されている壁紙のみを保持するため、キャッシュディレクトリのファイルは最大 6 個です。
 
 ## バックアップとメンテナンス

@@ -41,7 +41,6 @@ Alternatively, download `CarCanvas-v*-unsigned.ipa` from [Releases](https://gith
 
 ## Known limitations
 
-- **Vehicle separation depends on hotd0g.** CarPlay's pairing list lives in `/var/mobile/Library/Preferences/com.apple.carplay.plist`, outside every app container. It is read through the vendored [hotd0g](https://github.com/lostfnm/hotd0g) primitive, which is not container-limited. If that read fails — the primitive is patched, or the device refuses it — the vehicle menu is hidden and every cache is listed together instead; editing, cropping, backup and restore are unaffected either way.
 - **At most six cached wallpapers.** CarPlay keeps the wallpapers currently selected in its picker, so the cache directory holds up to six files rather than every wallpaper you have ever used.
 
 ## Backup and maintenance
