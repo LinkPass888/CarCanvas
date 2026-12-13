@@ -75,13 +75,13 @@ struct CarPlayBrowserView: View {
                                         GridItem(.flexible(), spacing: 12)],
                               alignment: .leading, spacing: 16) {
                         ForEach(displayedTargets) { target in
-                            CacheTargetRow(target: target, image: preview(for: target), byteCount: byteCount(for: target),
+                            CacheTargetRow(target: target, image: preview(for: target),
                                            pixelSize: pixelSize(for: target), status: status(for: target),
                                            statusIsPending: hasPending(target),
-                                           canPick: canPick(target), canRestore: canRestore(target),
+                                           canPick: canPick(target),
                                            canClear: hasPending(target) && edits.isReady && !edits.isWorking && !isPreparingCrop,
                                            locked: locks.isLocked(target.fileName),
-                                           onPick: { pick(target) }, onRestore: { restore(target) },
+                                           onPick: { pick(target) },
                                            onClear: { clear(target) }, onToggleLock: { toggleLock(target) })
                         }
                     }
@@ -204,9 +204,6 @@ struct CarPlayBrowserView: View {
         hasPending(target) ? edits.thumbnails[target.path] : store.thumbnails[target.path]
     }
 
-    private func byteCount(for target: WallpaperTarget) -> Int {
-        (hasPending(target) ? edits.byteCounts[target.path] : nil) ?? target.byteCount
-    }
 
     private func pixelSize(for target: WallpaperTarget) -> CGSize? {
         hasPending(target) ? edits.pixelSizes[target.path] : store.pixelSizes[target.path]
@@ -216,7 +213,6 @@ struct CarPlayBrowserView: View {
         if let edit = edits.pending.first(where: { $0.target.path == target.path }) {
             return edit.isRestore ? L("CACHE_EDIT_PENDING_RESTORE") : L("CACHE_EDIT_PENDING_REPLACE")
         }
-        if edits.appliedTargets.contains(where: { $0.path == target.path }) { return L("CACHE_EDIT_APPLIED") }
         return nil
     }
 
@@ -228,13 +224,6 @@ struct CarPlayBrowserView: View {
             && !history.backupFailures.contains(target.fileName)
     }
 
-    private func canRestore(_ target: WallpaperTarget) -> Bool {
-        !locks.isLocked(target.fileName)
-            && edits.isReady && !edits.isWorking && !store.isLoading && !isPreparingCrop && !hasPending(target)
-            && edits.appliedTargets.contains(where: { $0.path == target.path })
-            && history.originalBackups.contains(where: { $0.cacheFileName == target.fileName })
-            && !history.backupFailures.contains(target.fileName)
-    }
 
     private func pick(_ target: WallpaperTarget) {
         guard canPick(target) else { return }
@@ -243,14 +232,6 @@ struct CarPlayBrowserView: View {
         showPhotoPicker = true
     }
 
-    private func restore(_ target: WallpaperTarget) {
-        guard canRestore(target), let backup = history.originalBackups.first(where: { $0.cacheFileName == target.fileName }) else { return }
-        let order = settings.channelOrder
-        Task {
-            do { try await edits.stageRestores([backup], for: target, channelOrder: order) }
-            catch { self.error = error.localizedDescription }
-        }
-    }
 
     private func clear(_ target: WallpaperTarget) {
         Task {
@@ -303,16 +284,13 @@ struct CarPlayBrowserView: View {
 private struct CacheTargetRow: View {
     let target: WallpaperTarget
     let image: CGImage?
-    let byteCount: Int
     let pixelSize: CGSize?
     let status: String?
     let statusIsPending: Bool
     let canPick: Bool
-    let canRestore: Bool
     let canClear: Bool
     let locked: Bool
     let onPick: () -> Void
-    let onRestore: () -> Void
     let onClear: () -> Void
     let onToggleLock: () -> Void
 
@@ -358,14 +336,6 @@ private struct CacheTargetRow: View {
                     }
                 }
             .accessibilityLabel(LF("CACHE_EDIT_PICK_FILE", target.fileName))
-            .contextMenu {
-                Button(action: onPick) { Label(LF("CACHE_EDIT_PICK_FILE", target.fileName), systemImage: "photo.on.rectangle") }
-                    .disabled(!canPick)
-            } preview: {
-                if let previewImage {
-                    Image(decorative: previewImage, scale: 1).resizable().scaledToFit()
-                }
-            }
             .overlay(alignment: .bottomLeading) {
                 if statusIsPending {
                     Button(action: onClear) {
@@ -388,22 +358,17 @@ private struct CacheTargetRow: View {
             }
 
             HStack(spacing: 6) {
-                Button(action: onPick) {
-                    Text(L("BROWSER_REPLACE"))
-                        .lineLimit(1).frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered).disabled(!canPick)
                 Button(action: onToggleLock) {
                     Text(locked ? L("CACHE_UNLOCK") : L("CACHE_LOCK"))
                         .lineLimit(1).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
                 .tint(.red)
-                Button(action: onRestore) {
-                    Text(L("WALLPAPER_RESTORE"))
+                Button(action: onPick) {
+                    Text(L("BROWSER_REPLACE"))
                         .lineLimit(1).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered).disabled(!canRestore)
+                .buttonStyle(.bordered).disabled(!canPick)
             }
             .font(.footnote)
             .controlSize(.regular)
@@ -412,9 +377,7 @@ private struct CacheTargetRow: View {
     }
 
     private var metaText: String {
-        let size = pixelSize.map { "\(Int($0.width)) × \(Int($0.height))" } ?? "—"
-        let bytes = ByteCountFormatter.string(fromByteCount: Int64(byteCount), countStyle: .file)
-        return size + " · " + bytes
+        pixelSize.map { "\(Int($0.width)) × \(Int($0.height))" } ?? "—"
     }
 }
 

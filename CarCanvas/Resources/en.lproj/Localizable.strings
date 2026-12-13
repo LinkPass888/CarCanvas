@@ -140,7 +140,6 @@
 "CACHE_EDIT_CLEAR" = "Clear";
 "CACHE_EDIT_PENDING_REPLACE" = "Replacement pending Apply";
 "CACHE_EDIT_PENDING_RESTORE" = "Restore pending Apply";
-"CACHE_EDIT_APPLIED" = "Replacement applied";
 "CACHE_APPLY_COUNT" = "Apply %ld pending files";
 "CACHE_APPLY_FAILED" = "%ld file(s) committed. %@ No automatic logout was requested. Failed and remaining edits stay pending.";
 "CACHE_RESTORE_ALL_TITLE" = "Stage all original backups?";

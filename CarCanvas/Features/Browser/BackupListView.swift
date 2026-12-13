@@ -47,9 +47,6 @@ struct BackupListView: View {
                             Text(backup.createdAt.formatted() + " · " + sourceLabel(backup))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
-                        Spacer(minLength: 8)
-                        Text(ByteCountFormatter.string(fromByteCount: Int64(backup.byteCount), countStyle: .file))
-                            .font(.caption).foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 2)
                     .contextMenu {

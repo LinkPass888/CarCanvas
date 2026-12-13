@@ -140,7 +140,6 @@
 "CACHE_EDIT_CLEAR" = "クリア";
 "CACHE_EDIT_PENDING_REPLACE" = "置き換えの適用待ち";
 "CACHE_EDIT_PENDING_RESTORE" = "復元の適用待ち";
-"CACHE_EDIT_APPLIED" = "置き換えを適用済み";
 "CACHE_APPLY_COUNT" = "保留中の %ld 件を適用";
 "CACHE_APPLY_FAILED" = "%ld 件の書き込みが完了しました。%@ 自動ログアウトは要求していません。失敗分と残りの変更は保留のままです。";
 "CACHE_RESTORE_ALL_TITLE" = "すべての原本の復元を一時保存しますか？";

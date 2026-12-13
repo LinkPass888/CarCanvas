@@ -140,7 +140,6 @@
 "CACHE_EDIT_CLEAR" = "清空";
 "CACHE_EDIT_PENDING_REPLACE" = "替换待应用";
 "CACHE_EDIT_PENDING_RESTORE" = "恢复待应用";
-"CACHE_EDIT_APPLIED" = "替换已应用";
 "CACHE_APPLY_COUNT" = "应用 %ld 个待处理文件";
 "CACHE_APPLY_FAILED" = "已成功写入 %ld 个文件。%@ 未触发自动注销；失败和剩余修改仍待应用。";
 "CACHE_RESTORE_ALL_TITLE" = "暂存全部原件的恢复？";
