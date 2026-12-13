@@ -138,6 +138,10 @@ final class CacheWriter {
                 guard try Data(contentsOf: copy) == data else { throw CCError.backupFailed }
             }
             var removed: [WallpaperTarget] = []
+            // Remember which files were locked before we clear: a rollback
+            // must restore the flag along with the bytes, otherwise a failed
+            // clear silently unlocks a wallpaper the user had protected.
+            var originallyLocked: Set<String> = []
             do {
                 for target in targets {
                     let copy = temporary.appendingPathComponent(target.fileName)
@@ -145,6 +149,7 @@ final class CacheWriter {
                     // Clearing implies unlocking: a still-locked file would
                     // refuse removal and leave the cache half-cleared.
                     if CacheLockFile.readLocked(target.path) == true {
+                        originallyLocked.insert(target.fileName)
                         try CacheLockFile.apply(target.path, locked: false)
                     }
                     try manager.removeItem(atPath: target.path)
@@ -180,6 +185,9 @@ final class CacheWriter {
                         let payload = try Data(contentsOf: temporary.appendingPathComponent(target.fileName))
                         try payload.write(to: URL(fileURLWithPath: target.path), options: .withoutOverwriting)
                         guard try existingData(at: target.path) == payload else { throw CCError.verificationFailed }
+                        if originallyLocked.contains(target.fileName) {
+                            try CacheLockFile.apply(target.path, locked: true)
+                        }
                     } catch let rollbackError {
                         rollbackFailed = true
                         CCLog.error("cache clear rollback failed for \(target.fileName): \(rollbackError.localizedDescription)")
