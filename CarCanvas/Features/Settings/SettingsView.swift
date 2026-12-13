@@ -82,6 +82,11 @@ struct SettingsView: View {
                     Label(L("WALLPAPER_CLEAR_SAVED_DATA"), systemImage: "trash")
                 }
                 .disabled(isClearing || edits.isWorking)
+                // Anchor the dialog to the button; on the Form it pops
+                // from the wrong place.
+                .confirmationDialog(L("WALLPAPER_CLEAR_CONFIRM_TITLE"), isPresented: $showClear) {
+                    Button(L("WALLPAPER_CLEAR"), role: .destructive) { clearCache() }
+                } message: { Text(L("WALLPAPER_CLEAR_CONFIRM_MESSAGE")) }
                 if isClearing { ProgressView(L("COMMON_PLEASE_WAIT")) }
             } footer: {
                 Text(L("SETTINGS_CACHE_CLEAR_FOOTER"))
@@ -97,9 +102,6 @@ struct SettingsView: View {
         }
         .navigationTitle(L("SETTINGS_TITLE"))
         .sheet(isPresented: $showGuide) { GuideView().environmentObject(settings) }
-        .confirmationDialog(L("WALLPAPER_CLEAR_CONFIRM_TITLE"), isPresented: $showClear) {
-            Button(L("WALLPAPER_CLEAR"), role: .destructive) { clearCache() }
-        } message: { Text(L("WALLPAPER_CLEAR_CONFIRM_MESSAGE")) }
         .alert(messageIsError ? L("COMMON_ERROR") : L("COMMON_SUCCESS"),
                isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button(L("COMMON_OK")) { message = nil }

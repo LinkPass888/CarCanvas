@@ -398,14 +398,12 @@ private struct CacheTargetRow: View {
 
             HStack(spacing: 10) {
                 Button(action: onToggleLock) {
-                    Image(systemName: locked ? "lock.fill" : "lock.open.fill")
-                        .font(.footnote.weight(.semibold))
-                        .frame(width: 34, height: 30)
+                    HStack(spacing: 6) {
+                        Image(systemName: locked ? "lock.fill" : "lock.open.fill")
+                        Text(locked ? L("CACHE_UNLOCK") : L("CACHE_LOCK"))
+                    }.frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(locked ? .red : .red.opacity(0.75))
-                .clipShape(Capsule())
-                .accessibilityLabel(locked ? L("CACHE_UNLOCK") : L("CACHE_LOCK"))
+                .buttonStyle(.bordered)
                 Button(action: onRestore) {
                     HStack(spacing: 6) {
                         Image(systemName: "arrow.uturn.backward")
