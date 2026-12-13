@@ -44,6 +44,7 @@
 "BROWSER_SEARCH_FILES_EMPTY" = "请尝试其他文件或文件夹名称。";
 "BROWSER_SHARE" = "分享";
 "BROWSER_TITLE" = "壁纸";
+"BROWSER_REPLACE" = "替换";
 "BROWSER_WALLPAPER_CACHE_EMPTY" = "暂无 CarPlay 壁纸缓存文件。\n请在 CarPlay 设置 → 壁纸中将 6 张带图案壁纸各选一次，再点按“重试”。";
 "BROWSER_WORKSPACE" = "工作区";
 "BROWSER_WORKSPACE_NAME" = "CarCanvas";
@@ -57,7 +58,7 @@
 "GUIDE_DONE" = "知道了";
 "GUIDE_FOOTER" = "注销可能关闭其他应用，请先保存工作。效果请在 CarPlay 屏幕确认。";
 "GUIDE_HEADER" = "CarPlay / 设置";
-"GUIDE_STEP1_BODY" = "在 CarPlay 设置 → 壁纸中选择图案壁纸，生成缓存。系统最多只缓存 6 个壁纸。";
+"GUIDE_STEP1_BODY" = "在 CarPlay 设置 → 壁纸中选择图案壁纸，生成缓存。不锁定只能缓存 6 个壁纸文件，每锁定一个可以多存一个，最多 12 个全部存入；最多只能解锁 6 个，多了会被系统清除。";
 "GUIDE_STEP1_TITLE" = "1. 准备缓存";
 "GUIDE_STEP2_BODY" = "打开 CarCanvas 的 CarPlay 页，点“重试”。";
 "GUIDE_STEP2_TITLE" = "2. 回到 CarCanvas 重试";
@@ -133,7 +134,7 @@
 "CACHE_EDIT_STATE_UNREADABLE" = "无法读取已保存的缓存修改索引。为保留数据，已禁止修改和清理，请查看会话日志。";
 "CACHE_EDIT_BUSY" = "另一个缓存操作尚未完成，请稍候。";
 "CACHE_EDIT_TARGET_CHANGED" = "所选缓存文件已变化或消失。请清空该待应用修改，刷新后重新选择当前文件。不会改写其他文件作为替代。";
-"CACHE_EDIT_PICK_HINT" = "点按预览为该文件选择照片，点“应用”之前仅在本地暂存。“清空”只撤销待应用照片或恢复，不删除系统缓存。";
+"CACHE_EDIT_PICK_HINT" = "点“替换”为该文件选择照片，长按预览可放大，点“应用”之前仅在本地暂存。“清空”只撤销待应用照片或恢复，不删除系统缓存。";
 "BROWSER_CACHE_HINT" = "看不到壁纸时，先在 CarPlay 上切换壁纸来下载缓存。不锁定只能缓存 6 个壁纸文件，每锁定一个可以多存一个，最多 12 个全部存入。最多只能解锁 6 个，多了会被系统清除。";
 "CACHE_EDIT_PICK_FILE" = "为 %@ 选择照片";
 "CACHE_EDIT_CLEAR" = "清空";
@@ -148,6 +149,10 @@
 "CACHE_LOCK_FAILED" = "无法更改 %@ 的锁定状态：%@";
 "CACHE_LOCKED_BLOCKED" = "%@ 已锁定，请先解锁再替换或恢复";
 "CACHE_LOCK" = "锁定";
+"CACHE_LOCK_ALL" = "全部锁定";
+"CACHE_UNLOCK_ALL" = "全部解锁";
+"CACHE_LOCK_COUNT" = "已锁定 %ld 个，未锁定 %ld 个";
+"BACKUP_LONG_PRESS_HINT" = "长按单个备份可单独恢复，恢复后在壁纸页点“应用”生效。";
 "CACHE_UNLOCK" = "解锁";
 "CACHE_CLEAR_RESPRING_TITLE" = "注销以生效？";
 "CACHE_CLEAR_RESPRING_MESSAGE" = "缓存已清空，但 CarPlay 守护进程仍记着旧的壁纸索引。注销后索引才会重置，下次连车重新生成壁纸。现在注销吗？";

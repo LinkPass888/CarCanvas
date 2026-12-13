@@ -10,6 +10,9 @@ struct RootView: View {
             NavigationStack { CarPlayBrowserView() }
                 .tabItem { Label(L("ROOT_CARPLAY"), systemImage: "car.fill") }
 
+            NavigationStack { BackupListView() }
+                .tabItem { Label(L("BROWSER_BACKUPS"), systemImage: "clock.arrow.circlepath") }
+
             NavigationStack { SettingsView() }
                 .tabItem { Label(L("ROOT_SETTINGS"), systemImage: "gearshape.fill") }
         }

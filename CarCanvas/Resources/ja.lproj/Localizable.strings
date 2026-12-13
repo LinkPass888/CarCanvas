@@ -44,6 +44,7 @@
 "BROWSER_SEARCH_FILES_EMPTY" = "別のファイル名またはフォルダ名を試してください。";
 "BROWSER_SHARE" = "共有";
 "BROWSER_TITLE" = "壁紙";
+"BROWSER_REPLACE" = "置き換え";
 "BROWSER_WALLPAPER_CACHE_EMPTY" = "CarPlay 壁紙のキャッシュはありません。\nCarPlay 設定 → 壁紙で模様付き壁紙 6 枚を一度ずつ選び、「再試行」をタップしてください。";
 "BROWSER_WORKSPACE" = "ワークスペース";
 "BROWSER_WORKSPACE_NAME" = "CarCanvas";
@@ -57,7 +58,7 @@
 "GUIDE_DONE" = "了解";
 "GUIDE_FOOTER" = "再読み込みで他のアプリが閉じる場合があります。先に作業を保存し、CarPlayで結果を確認してください。";
 "GUIDE_HEADER" = "CarPlay / 設定";
-"GUIDE_STEP1_BODY" = "CarPlay の設定 → 壁紙で模様付き壁紙を選ぶとキャッシュが生成されます。キャッシュは最大 6 枚までです。";
+"GUIDE_STEP1_BODY" = "CarPlay の設定 → 壁紙で模様付き壁紙を選ぶとキャッシュが生成されます。ロックしない場合、キャッシュできる壁紙ファイルは6つまでです。1つロックするごとに、もう1つ多く保存でき、最大12個すべて保存できます。ロック解除できるのは最大6つまでで、それ以上はシステムに削除されます。";
 "GUIDE_STEP1_TITLE" = "1. キャッシュを準備";
 "GUIDE_STEP2_BODY" = "CarCanvas の CarPlay タブで「再試行」をタップします。";
 "GUIDE_STEP2_TITLE" = "2. CarCanvas で再試行";
@@ -133,7 +134,7 @@
 "CACHE_EDIT_STATE_UNREADABLE" = "保存したキャッシュ変更の索引を読み込めません。保護のため変更と削除を拒否します。セッションログを確認してください。";
 "CACHE_EDIT_BUSY" = "別のキャッシュ操作を実行中です。しばらくお待ちください。";
 "CACHE_EDIT_TARGET_CHANGED" = "選択したキャッシュファイルが変更または削除されました。保留中の変更をクリアし、更新して現在のファイルを選び直してください。別のファイルには置き換えません。";
-"CACHE_EDIT_PICK_HINT" = "プレビューをタップして、そのファイルだけの写真を選びます。「適用」まではアプリ内に一時保存します。「クリア」は保留中の写真や復元を取り消すだけで、システムキャッシュは削除しません。";
+"CACHE_EDIT_PICK_HINT" = "「置き換え」をタップして、そのファイルだけの写真を選びます。プレビューを長押しすると拡大できます。「適用」まではアプリ内に一時保存します。「クリア」は保留中の写真や復元を取り消すだけで、システムキャッシュは削除しません。";
 "BROWSER_CACHE_HINT" = "壁紙が表示されない場合は、先に CarPlay で壁紙を切り替えてキャッシュをダウンロードしてください。ロックしない場合、キャッシュできる壁紙ファイルは6つまでです。1つロックするごとに、もう1つ多く保存でき、最大12個すべて保存できます。ロック解除できるのは最大6つまでで、それ以上はシステムに削除されます。";
 "CACHE_EDIT_PICK_FILE" = "%@ の写真を選ぶ";
 "CACHE_EDIT_CLEAR" = "クリア";
@@ -148,6 +149,10 @@
 "CACHE_LOCK_FAILED" = "%@ のロックを変更できませんでした：%@";
 "CACHE_LOCKED_BLOCKED" = "%@ はロックされています。置換または復元の前にロックを解除してください";
 "CACHE_LOCK" = "ロック";
+"CACHE_LOCK_ALL" = "すべてロック";
+"CACHE_UNLOCK_ALL" = "すべて解除";
+"CACHE_LOCK_COUNT" = "ロック済み %ld、未ロック %ld";
+"BACKUP_LONG_PRESS_HINT" = "バックアップを長押しすると個別に復元できます。壁紙タブで「適用」をタップしてください。";
 "CACHE_UNLOCK" = "解除";
 "CACHE_CLEAR_RESPRING_TITLE" = "リスプリングして反映しますか？";
 "CACHE_CLEAR_RESPRING_MESSAGE" = "キャッシュは空になりましたが、CarPlay デーモンには古い壁紙インデックスが残っています。リスプリングでリセットされ、次回接続時に壁紙が再生成されます。今リスプリングしますか？";

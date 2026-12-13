@@ -44,6 +44,7 @@
 "BROWSER_SEARCH_FILES_EMPTY" = "Try a different file or folder name.";
 "BROWSER_SHARE" = "Share";
 "BROWSER_TITLE" = "Wallpapers";
+"BROWSER_REPLACE" = "Replace";
 "BROWSER_WALLPAPER_CACHE_EMPTY" = "No CarPlay wallpaper cache files.\nSelect each of the six patterned wallpapers in CarPlay Settings → Wallpaper, then tap Retry.";
 "BROWSER_WORKSPACE" = "Workspace";
 "BROWSER_WORKSPACE_NAME" = "CarCanvas";
@@ -57,7 +58,7 @@
 "GUIDE_DONE" = "Got It";
 "GUIDE_FOOTER" = "Reloading may close other apps. Save your work first and check the result on the CarPlay screen.";
 "GUIDE_HEADER" = "CarPlay / Settings";
-"GUIDE_STEP1_BODY" = "Select a patterned wallpaper in CarPlay Settings → Wallpaper to generate the cache. The system caches at most six wallpapers.";
+"GUIDE_STEP1_BODY" = "Select a patterned wallpaper in CarPlay Settings → Wallpaper to generate the cache. Without locking, only 6 wallpaper files are cached; each locked file lets you keep one more, up to all 12. At most 6 can stay unlocked; any more are cleared by the system.";
 "GUIDE_STEP1_TITLE" = "1. Prepare the cache";
 "GUIDE_STEP2_BODY" = "Open CarCanvas’s CarPlay tab and tap Retry.";
 "GUIDE_STEP2_TITLE" = "2. Retry in CarCanvas";
@@ -133,7 +134,7 @@
 "CACHE_EDIT_STATE_UNREADABLE" = "The saved cache-edit index is unreadable. Edits and cleanup are blocked to preserve it. See the session log.";
 "CACHE_EDIT_BUSY" = "Another cache operation is still running. Please wait.";
 "CACHE_EDIT_TARGET_CHANGED" = "The selected cache file changed or disappeared. Clear its pending edit, refresh and select the current file again. No other file will be substituted.";
-"CACHE_EDIT_PICK_HINT" = "Tap a preview to choose a photo for that file only. Changes are staged locally until Apply. Clear cancels a pending photo or restore without deleting the system cache.";
+"CACHE_EDIT_PICK_HINT" = "Tap Replace to choose a photo for that file only; long-press a preview to enlarge it. Changes are staged locally until Apply. Clear cancels a pending photo or restore without deleting the system cache.";
 "BROWSER_CACHE_HINT" = "If no wallpapers appear, switch wallpapers in CarPlay first to download the cache. Without locking, only 6 wallpaper files are cached; each locked file lets you keep one more, up to all 12. At most 6 can stay unlocked; any more are cleared by the system.";
 "CACHE_EDIT_PICK_FILE" = "Choose a photo for %@";
 "CACHE_EDIT_CLEAR" = "Clear";
@@ -148,6 +149,10 @@
 "CACHE_LOCK_FAILED" = "Could not change the lock on %@: %@";
 "CACHE_LOCKED_BLOCKED" = "%@ is locked. Unlock it before replacing or restoring";
 "CACHE_LOCK" = "Lock";
+"CACHE_LOCK_ALL" = "Lock All";
+"CACHE_UNLOCK_ALL" = "Unlock All";
+"CACHE_LOCK_COUNT" = "%ld locked, %ld unlocked";
+"BACKUP_LONG_PRESS_HINT" = "Long-press a backup to restore just that one, then tap Apply on the wallpaper tab.";
 "CACHE_UNLOCK" = "Unlock";
 "CACHE_CLEAR_RESPRING_TITLE" = "Respring to take effect?";
 "CACHE_CLEAR_RESPRING_MESSAGE" = "The cache is empty, but the CarPlay daemon still holds the old wallpaper index. A respring resets it so wallpapers are regenerated on the next connection. Respring now?";

@@ -18,10 +18,8 @@ struct CarPlayBrowserView: View {
     @State private var isPreparingCrop = false
     @State private var preparedCrop: PhotoCropRequest?
     @State private var cropSelection: PhotoCropRequest?
-    @State private var showRestoreAllConfirm = false
     @State private var isRespringing = false
     @State private var error: String?
-    @State private var page = 0 // 0 wallpapers, 1 backups
 
     /// All cached files, filtered by nothing. The pairing record only names the
     /// current and previous wallpaper, so restricting the list to those would
@@ -33,22 +31,6 @@ struct CarPlayBrowserView: View {
 
     private var currentPending: [CacheEditStore.PendingEdit] {
         edits.pending.filter { currentFileNames.contains($0.target.fileName) }
-    }
-
-    private var currentBackups: [HistoryStore.OriginalBackup] {
-        // Every backup ever read stays listed, even after its wallpaper
-        // file is gone from the cache.
-        history.originalBackups
-            .sorted { a, b in
-                let ka = nameKey(a.cacheFileName), kb = nameKey(b.cacheFileName)
-                if ka.0 != kb.0 { return ka.0 < kb.0 }
-                if ka.1 != kb.1 { return ka.1 < kb.1 }
-                return a.cacheFileName < b.cacheFileName
-            }
-    }
-
-    private var currentBackupFailures: [String] {
-        history.backupFailures
     }
 
     // Include a staged restore whose exact backed-up filename is absent.
@@ -77,16 +59,6 @@ struct CarPlayBrowserView: View {
 
     var body: some View {
         List {
-            Section {
-                Picker("", selection: $page) {
-                    Text("\(L("BROWSER_TITLE")) \(displayedTargets.count)").tag(0)
-                    Text("\(L("BROWSER_BACKUPS")) \(currentBackups.count)").tag(1)
-                }
-                .pickerStyle(.segmented)
-                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                .listRowBackground(Color.clear)
-            }
-            if page == 0 {
             Section {
                 if store.isLoading || (!edits.isReady && edits.loadError == nil) { ProgressView(L("BROWSER_LOADING")) }
                 if let loadError = edits.loadError { Text(loadError).font(.caption).foregroundStyle(.red) }
@@ -119,51 +91,28 @@ struct CarPlayBrowserView: View {
                 }
                 if edits.isWorking || isPreparingCrop { ProgressView(L("COMMON_PLEASE_WAIT")) }
             } header: {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L("BROWSER_TITLE"))
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text("\(L("BROWSER_TITLE")) \(displayedTargets.count)")
+                        Spacer()
+                        Button(L("CACHE_LOCK_ALL")) { setAllLocks(true) }
+                            .buttonStyle(.bordered).controlSize(.small).tint(.red)
+                            .disabled(displayedTargets.isEmpty || edits.isWorking)
+                        Button(L("CACHE_UNLOCK_ALL")) { setAllLocks(false) }
+                            .buttonStyle(.bordered).controlSize(.small).tint(.red)
+                            .disabled(displayedTargets.isEmpty || edits.isWorking)
+                    }.textCase(nil)
+                    Text(LF("CACHE_LOCK_COUNT", lockedCount, displayedTargets.count - lockedCount))
+                        .font(.caption)
+                        .foregroundStyle(displayedTargets.count - lockedCount >= 6 ? Color.red : Color.secondary)
+                        .textCase(nil)
                     Text(L("CACHE_EDIT_PICK_HINT"))
                         .font(.caption).foregroundStyle(.secondary).textCase(nil)
-                    Text(L("BROWSER_CACHE_HINT"))
-                        .font(.caption).foregroundStyle(.secondary).textCase(nil)
+                    if displayedTargets.count < 12 {
+                        Text(L("BROWSER_CACHE_HINT"))
+                            .font(.caption).foregroundStyle(.secondary).textCase(nil)
+                    }
                 }
-            }
-            } else {
-            Section {
-                if currentBackups.isEmpty {
-                    Text(L("HISTORY_BACKUP_EMPTY")).foregroundStyle(.secondary)
-                }
-                ForEach(currentBackups) { backup in
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: "clock.arrow.circlepath")
-                            .foregroundStyle(Color.accentColor)
-                            .frame(width: 30, height: 30)
-                            .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(backup.cacheFileName)
-                                .font(.caption.monospaced()).lineLimit(1).truncationMode(.tail)
-                            Text(backup.createdAt.formatted() + " · " + backupSourceLabel(backup))
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 8)
-                        Text(ByteCountFormatter.string(fromByteCount: Int64(backup.byteCount), countStyle: .file))
-                            .font(.caption).foregroundStyle(.secondary)
-                    }.padding(.vertical, 2)
-                }
-                if !currentBackupFailures.isEmpty {
-                    Text(LF("HISTORY_BACKUP_FAILED", currentBackupFailures.joined(separator: ", ")))
-                        .font(.caption).foregroundStyle(.red)
-                }
-            } header: {
-                HStack {
-                    Text(L("BROWSER_BACKUPS"))
-                    Spacer()
-                    Button(L("WALLPAPER_RESTORE")) { showRestoreAllConfirm = true }
-                        .buttonStyle(.bordered).controlSize(.small)
-                        .disabled(currentBackups.isEmpty || !currentBackupFailures.isEmpty
-                                  || edits.isWorking || !edits.isReady || store.isLoading || isPreparingCrop
-                                  || store.cacheDirectory == nil)
-                }.textCase(nil)
-            }
             }
         }
         .navigationTitle(L("ROOT_CARPLAY_WALLPAPER"))
@@ -212,9 +161,6 @@ struct CarPlayBrowserView: View {
                                            outputPixelSize: size) { request.data }
             }
         }
-        .confirmationDialog(L("CACHE_RESTORE_ALL_TITLE"), isPresented: $showRestoreAllConfirm) {
-            Button(L("WALLPAPER_RESTORE")) { restoreAll() }
-        } message: { Text(L("CACHE_RESTORE_ALL_MESSAGE")) }
         .fullScreenCover(isPresented: $isRespringing) { NeoSpringOverlay() }
         .alert(L("COMMON_ERROR"), isPresented: Binding(get: { error != nil || store.error != nil }, set: {
             if !$0 { error = nil; store.error = nil }
@@ -306,18 +252,26 @@ struct CarPlayBrowserView: View {
         }
     }
 
-    private func restoreAll() {
-        let backups = currentBackups, order = settings.channelOrder
-        Task {
-            do { try await edits.stageRestores(backups, channelOrder: order) }
-            catch { self.error = error.localizedDescription }
-        }
-    }
-
     private func clear(_ target: WallpaperTarget) {
         Task {
             do { try await edits.clearPending(for: target) }
             catch { self.error = error.localizedDescription }
+        }
+    }
+
+    private var lockedCount: Int {
+        displayedTargets.filter { locks.isLocked($0.fileName) }.count
+    }
+
+    private func setAllLocks(_ locking: Bool) {
+        let targets = displayedTargets.filter { locks.isLocked($0.fileName) != locking }
+        Task {
+            for target in targets {
+                do {
+                    try await edits.setCacheLock(target, locked: locking)
+                    locks.setLocked(target.fileName, locked: locking)
+                } catch { self.error = error.localizedDescription; break }
+            }
         }
     }
 
@@ -341,13 +295,6 @@ struct CarPlayBrowserView: View {
         }
     }
 
-    private func backupSourceLabel(_ backup: HistoryStore.OriginalBackup) -> String {
-        switch backup.source {
-        case .firstScan: return L("HISTORY_BACKUP_FIRST_SCAN")
-        case .legacy: return LF("HISTORY_BACKUP_LEGACY", backup.sourceFileName ?? backup.backupFileName)
-        case .recovered: return L("HISTORY_BACKUP_RECOVERED")
-        }
-    }
 }
 
 /// Full-width wallpaper preview card; tapping the preview picks a photo,
@@ -372,8 +319,7 @@ private struct CacheTargetRow: View {
     var body: some View {
         let previewImage = image
         VStack(alignment: .leading, spacing: 6) {
-            Button(action: onPick) {
-                Color(uiColor: .tertiarySystemFill)
+            Color(uiColor: .tertiarySystemFill)
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .frame(maxWidth: .infinity)
                 .overlay {
@@ -402,6 +348,238 @@ private struct CacheTargetRow: View {
                             .padding(8)
                     }
                 }
+                .overlay(alignment: .topTrailing) {
+                    if locked {
+                        Image(systemName: "lock.fill")
+                            .font(.caption2.weight(.semibold)).foregroundStyle(.white)
+                            .frame(width: 24, height: 24)
+                            .background(Color.red, in: Circle())
+                            .padding(8)
+                    }
+                }
+            .accessibilityLabel(LF("CACHE_APPLY_COUNT", currentPending.count))
+                    .disabled(edits.isWorking || store.isLoading || !edits.isReady || isPreparingCrop || preparedCrop != nil || cropSelection != nil)
+                }
+            }
+        }
+        .task { await store.load() }
+        .refreshable { if !edits.isWorking && !isPreparingCrop { await store.load(forceRefresh: true) } }
+        .photosPicker(isPresented: $showPhotoPicker, selection: $pickedItem, matching: .images)
+        .onChange(of: pickedItem) { _, item in
+            guard let item, let target = pickedTarget else { return }
+            prepareCrop(item: item, target: target, channelOrder: settings.channelOrder)
+        }
+        .onChange(of: showPhotoPicker) { _, presented in
+            if !presented {
+                if !isPreparingCrop && pickedItem == nil { pickedTarget = nil }
+                Task { await Task.yield(); presentPreparedCrop() }
+            }
+        }
+        .fullScreenCover(item: $cropSelection) { request in // sheet rubber-bands on pan-down
+            PhotoCropView(image: request.preview, targetPixelSize: request.pixelSize,
+                          customCropSize: settings.customCropSize,
+                          onSaveCropSize: { settings.customCropSize = $0 }) { center, size in
+                try await edits.stagePhoto(for: request.target, channelOrder: request.channelOrder,
+                                           cropCenter: center, expectedPixelSize: request.pixelSize,
+                                           outputPixelSize: size) { request.data }
+            }
+        }
+        .fullScreenCover(isPresented: $isRespringing) { NeoSpringOverlay() }
+        .alert(L("COMMON_ERROR"), isPresented: Binding(get: { error != nil || store.error != nil }, set: {
+            if !$0 { error = nil; store.error = nil }
+        })) {
+            Button(L("COMMON_OK")) { error = nil; store.error = nil }
+        } message: { Text(error ?? store.error ?? "") }
+    }
+
+    private func prepareCrop(item: PhotosPickerItem, target: WallpaperTarget,
+                             channelOrder: CPBitmapTemplate.ChannelOrder) {
+        guard !isPreparingCrop else { return }
+        isPreparingCrop = true
+        Task {
+            defer { isPreparingCrop = false; pickedItem = nil; pickedTarget = nil }
+            do {
+                guard let data = try await item.loadTransferable(type: Data.self) else { throw CCError.renderFailed }
+                let prepared = try await Task.detached(priority: .userInitiated) {
+                    guard let preview = WallpaperService.photoPreview(data: data, maxPixelSize: 1600) else { throw CCError.renderFailed }
+                    let size = try WallpaperService(channelOrder: channelOrder).targetPixelSize(for: target)
+                    return (preview, size)
+                }.value
+                preparedCrop = PhotoCropRequest(target: target, data: data, preview: prepared.0,
+                                                pixelSize: prepared.1, channelOrder: channelOrder)
+                await Task.yield()
+                presentPreparedCrop()
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+
+    private func presentPreparedCrop() {
+        guard !showPhotoPicker, let preparedCrop else { return }
+        cropSelection = preparedCrop
+        self.preparedCrop = nil
+    }
+
+    private func hasPending(_ target: WallpaperTarget) -> Bool {
+        edits.pending.contains { $0.target.path == target.path }
+    }
+
+    private func preview(for target: WallpaperTarget) -> CGImage? {
+        hasPending(target) ? edits.thumbnails[target.path] : store.thumbnails[target.path]
+    }
+
+    private func byteCount(for target: WallpaperTarget) -> Int {
+        (hasPending(target) ? edits.byteCounts[target.path] : nil) ?? target.byteCount
+    }
+
+    private func pixelSize(for target: WallpaperTarget) -> CGSize? {
+        hasPending(target) ? edits.pixelSizes[target.path] : store.pixelSizes[target.path]
+    }
+
+    private func status(for target: WallpaperTarget) -> String? {
+        if let edit = edits.pending.first(where: { $0.target.path == target.path }) {
+            return edit.isRestore ? L("CACHE_EDIT_PENDING_RESTORE") : L("CACHE_EDIT_PENDING_REPLACE")
+        }
+        if edits.appliedTargets.contains(where: { $0.path == target.path }) { return L("CACHE_EDIT_APPLIED") }
+        return nil
+    }
+
+    private func canPick(_ target: WallpaperTarget) -> Bool {
+        !locks.isLocked(target.fileName)
+            && edits.isReady && !edits.isWorking && !store.isLoading && !isPreparingCrop
+            && !showPhotoPicker && preparedCrop == nil && cropSelection == nil
+            && store.targets.contains(where: { $0.path == target.path })
+            && !history.backupFailures.contains(target.fileName)
+    }
+
+    private func canRestore(_ target: WallpaperTarget) -> Bool {
+        !locks.isLocked(target.fileName)
+            && edits.isReady && !edits.isWorking && !store.isLoading && !isPreparingCrop && !hasPending(target)
+            && edits.appliedTargets.contains(where: { $0.path == target.path })
+            && history.originalBackups.contains(where: { $0.cacheFileName == target.fileName })
+            && !history.backupFailures.contains(target.fileName)
+    }
+
+    private func pick(_ target: WallpaperTarget) {
+        guard canPick(target) else { return }
+        pickedItem = nil
+        pickedTarget = target
+        showPhotoPicker = true
+    }
+
+    private func restore(_ target: WallpaperTarget) {
+        guard canRestore(target), let backup = history.originalBackups.first(where: { $0.cacheFileName == target.fileName }) else { return }
+        let order = settings.channelOrder
+        Task {
+            do { try await edits.stageRestores([backup], for: target, channelOrder: order) }
+            catch { self.error = error.localizedDescription }
+        }
+    }
+
+    private func clear(_ target: WallpaperTarget) {
+        Task {
+            do { try await edits.clearPending(for: target) }
+            catch { self.error = error.localizedDescription }
+        }
+    }
+
+    private var lockedCount: Int {
+        displayedTargets.filter { locks.isLocked($0.fileName) }.count
+    }
+
+    private func setAllLocks(_ locking: Bool) {
+        let targets = displayedTargets.filter { locks.isLocked($0.fileName) != locking }
+        Task {
+            for target in targets {
+                do {
+                    try await edits.setCacheLock(target, locked: locking)
+                    locks.setLocked(target.fileName, locked: locking)
+                } catch { self.error = error.localizedDescription; break }
+            }
+        }
+    }
+
+    private func toggleLock(_ target: WallpaperTarget) {
+        let locking = !locks.isLocked(target.fileName)
+        Task {
+            do {
+                try await edits.setCacheLock(target, locked: locking)
+                locks.setLocked(target.fileName, locked: locking)
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+
+    private func apply() {
+        Task {
+            do {
+                try await edits.applyPending(for: Set(currentPending.map { $0.target.path }))
+                // Every successful file and its status are on disk already.
+                isRespringing = true
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+
+}
+
+/// Full-width wallpaper preview card; tapping the preview picks a photo,
+/// restore / clear stay as explicit buttons under it.
+@MainActor
+private struct CacheTargetRow: View {
+    let target: WallpaperTarget
+    let image: CGImage?
+    let byteCount: Int
+    let pixelSize: CGSize?
+    let status: String?
+    let statusIsPending: Bool
+    let canPick: Bool
+    let canRestore: Bool
+    let canClear: Bool
+    let locked: Bool
+    let onPick: () -> Void
+    let onRestore: () -> Void
+    let onClear: () -> Void
+    let onToggleLock: () -> Void
+
+    var body: some View {
+        let previewImage = image
+        VStack(alignment: .leading, spacing: 6) {
+            Color(uiColor: .tertiarySystemFill)
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .frame(maxWidth: .infinity)
+                .overlay {
+                    if let previewImage {
+                        Image(decorative: previewImage, scale: 1)
+                            .resizable().scaledToFill()
+                    } else {
+                        VStack(spacing: 6) {
+                            Image(systemName: "photo.badge.exclamationmark")
+                                .font(.title3)
+                            Text(L("BROWSER_PREVIEW_FAILED")).font(.caption)
+                        }.foregroundStyle(.secondary)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                }
+                .overlay(alignment: .topLeading) {
+                    if let status {
+                        Text(status)
+                            .font(.caption2.weight(.semibold)).foregroundStyle(.white)
+                            .padding(.horizontal, 8).padding(.vertical, 4)
+                            .background(statusIsPending ? Color.orange : Color.green, in: Capsule())
+                            .padding(8)
+                    }
+                }
+                .overlay(alignment: .topTrailing) {
+                    if locked {
+                        Image(systemName: "lock.fill")
+                            .font(.caption2.weight(.semibold)).foregroundStyle(.white)
+                            .frame(width: 24, height: 24)
+                            .background(Color.red, in: Circle())
+                            .padding(8)
+                    }
+                }
                 .overlay(alignment: .bottomTrailing) {
                     if canPick {
                         Image(systemName: "photo.on.rectangle")
@@ -411,10 +589,15 @@ private struct CacheTargetRow: View {
                             .padding(8)
                     }
                 }
-                .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            }
-            .buttonStyle(.plain).disabled(!canPick)
             .accessibilityLabel(LF("CACHE_EDIT_PICK_FILE", target.fileName))
+            .contextMenu {
+                Button(action: onPick) { Label(LF("CACHE_EDIT_PICK_FILE", target.fileName), systemImage: "photo.on.rectangle") }
+                    .disabled(!canPick)
+            } preview: {
+                if let previewImage {
+                    Image(decorative: previewImage, scale: 1).resizable().scaledToFit()
+                }
+            }
             .overlay(alignment: .bottomLeading) {
                 if statusIsPending {
                     Button(action: onClear) {
@@ -437,6 +620,11 @@ private struct CacheTargetRow: View {
             }
 
             HStack(spacing: 6) {
+                Button(action: onPick) {
+                    Text(L("BROWSER_REPLACE"))
+                        .lineLimit(1).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered).disabled(!canPick)
                 Button(action: onToggleLock) {
                     Text(locked ? L("CACHE_UNLOCK") : L("CACHE_LOCK"))
                         .lineLimit(1).frame(maxWidth: .infinity)
@@ -449,8 +637,8 @@ private struct CacheTargetRow: View {
                 }
                 .buttonStyle(.bordered).disabled(!canRestore)
             }
-            .font(.caption)
-            .controlSize(.small)
+            .font(.footnote)
+            .controlSize(.regular)
             .buttonBorderShape(.roundedRectangle(radius: 10))
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
