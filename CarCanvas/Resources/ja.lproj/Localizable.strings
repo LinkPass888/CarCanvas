@@ -93,7 +93,7 @@
 "SETTINGS_TITLE" = "設定";
 "WALLPAPER_CACHE_NOT_FOUND" = "CarPlayWallpaper のコンテナ／壁紙キャッシュが見つかりません。\n一度 CarPlay を開いてから、CarCanvas で再試行してください。";
 "WALLPAPER_CLEAR" = "キャッシュと全バックアップを削除";
-"WALLPAPER_CLEAR_CONFIRM_MESSAGE" = "CarPlay 壁紙キャッシュと全ローカルバックアップを削除しますか？原本、旧コピーと索引は完全に削除されます。保留中の写真／復元と適用済みの状態も消去します。\n\n以前のローカル書き出しと履歴は残ります。自動ログアウトや再起動は行いません。削除後は手動でログアウトして CarPlay に再接続してください。";
+"WALLPAPER_CLEAR_CONFIRM_MESSAGE" = "CarPlay 壁紙キャッシュと全ローカルバックアップを削除しますか？原本、旧コピーと索引は完全に削除されます。保留中の写真／復元と適用済みの状態も消去します。\n\n以前のローカル書き出しと履歴は残ります。削除後にリスプリングするかどうかを確認します。";
 "WALLPAPER_CLEAR_CONFIRM_TITLE" = "CarPlay 壁紙キャッシュを削除しますか？";
 "WALLPAPER_CLEAR_SAVED_DATA" = "CarPlay 壁紙キャッシュを削除";
 "SETTINGS_SECTION_CPBITMAP" = "CPBitmap";
@@ -133,7 +133,7 @@
 "BROWSER_BACKUPS" = "バックアップ";
 "BROWSER_PREVIEW_FAILED" = "プレビューできません";
 "SETTINGS_CACHE_CLEAR_FOOTER" = "壁紙キャッシュを削除して、標準壁紙の復元を強制します。";
-"CACHE_CLEAR_DONE" = "%ld 件のキャッシュ、全ローカルバックアップ、保留中／適用済みの状態を削除しました。以前のローカル書き出しは残ります。ログアウトして CarPlay に再接続し、システム模様を選び直して実機で結果を確認してください。";
+"CACHE_CLEAR_DONE" = "%ld 件のキャッシュ、全ローカルバックアップ、保留中／適用済みの状態を削除しました。以前のローカル書き出しは残ります。";
 "CACHE_CLEAR_ROLLBACK_FAILED" = "%@ 削除した一部のファイルをロールバックで復元できませんでした。セッションログを確認してください。";
 "CACHE_EDIT_STATE_UNREADABLE" = "保存したキャッシュ変更の索引を読み込めません。保護のため変更と削除を拒否します。セッションログを確認してください。";
 "CACHE_EDIT_BUSY" = "別のキャッシュ操作を実行中です。しばらくお待ちください。";
@@ -149,3 +149,11 @@
 "CACHE_RESTORE_ALL_TITLE" = "すべての原本の復元を一時保存しますか？";
 "CACHE_RESTORE_ALL_MESSAGE" = "一覧にある有効な保存原本の復元を一時保存します。そのファイル名の保留中の変更のみ置き換えます。まだ書き込みもログアウトも行いません。「適用」で実行するか「クリア」で取り消してください。";
 "CACHE_EDIT_NOTHING_PENDING" = "適用する変更がありません。";
+"CACHE_LOCK_FAILED" = "%@ のロックを変更できませんでした：%@";
+"CACHE_LOCKED_BLOCKED" = "%@ はロックされています。置換または復元の前にロックを解除してください";
+"CACHE_LOCK" = "ロック";
+"CACHE_UNLOCK" = "解除";
+"CACHE_CLEAR_RESPRING_TITLE" = "リスプリングして反映しますか？";
+"CACHE_CLEAR_RESPRING_MESSAGE" = "キャッシュは空になりましたが、CarPlay デーモンには古い壁紙インデックスが残っています。リスプリングでリセットされ、次回接続時に壁紙が再生成されます。今リスプリングしますか？";
+"CACHE_CLEAR_RESPRING_NOW" = "今リスプリング";
+"CACHE_CLEAR_RESPRING_LATER" = "後で";

@@ -93,7 +93,7 @@
 "SETTINGS_TITLE" = "Settings";
 "WALLPAPER_CACHE_NOT_FOUND" = "CarPlayWallpaper container / wallpaper cache not found.\nOpen CarPlay once, then retry in CarCanvas.";
 "WALLPAPER_CLEAR" = "Clear Cache and All Backups";
-"WALLPAPER_CLEAR_CONFIRM_MESSAGE" = "Delete the CarPlay wallpaper cache and ALL local backups? Original and legacy backups and their index will be permanently lost. Pending photos/restores and applied status will also be cleared.\n\nOlder local exports and history are kept. Cleanup will not log out or restart automatically; log out and reconnect CarPlay yourself afterward.";
+"WALLPAPER_CLEAR_CONFIRM_MESSAGE" = "Delete the CarPlay wallpaper cache and ALL local backups? Original and legacy backups and their index will be permanently lost. Pending photos/restores and applied status will also be cleared.\n\nOlder local exports and history are kept. You will be asked whether to respring after clearing.";
 "WALLPAPER_CLEAR_CONFIRM_TITLE" = "Clear CarPlay wallpaper cache?";
 "WALLPAPER_CLEAR_SAVED_DATA" = "Clear CarPlay Wallpaper Cache";
 "SETTINGS_SECTION_CPBITMAP" = "CPBitmap";
@@ -133,7 +133,7 @@
 "BROWSER_BACKUPS" = "Backups";
 "BROWSER_PREVIEW_FAILED" = "Preview unavailable";
 "SETTINGS_CACHE_CLEAR_FOOTER" = "Clear the wallpaper cache to force restoration of default wallpapers.";
-"CACHE_CLEAR_DONE" = "Deleted %ld cache file(s), all local backups, and pending/applied edit state. Older local exports are kept. Log out, reconnect CarPlay and reselect the system patterns; verify the result on your device.";
+"CACHE_CLEAR_DONE" = "Deleted %ld cache file(s), all local backups, and pending/applied edit state. Older local exports are kept.";
 "CACHE_CLEAR_ROLLBACK_FAILED" = "%@ Cleanup rollback could not restore one or more removed files. See the session log.";
 "CACHE_EDIT_STATE_UNREADABLE" = "The saved cache-edit index is unreadable. Edits and cleanup are blocked to preserve it. See the session log.";
 "CACHE_EDIT_BUSY" = "Another cache operation is still running. Please wait.";
@@ -149,3 +149,11 @@
 "CACHE_RESTORE_ALL_TITLE" = "Stage all original backups?";
 "CACHE_RESTORE_ALL_MESSAGE" = "Stage the valid saved originals shown in the list, replacing pending edits for those filenames only. Nothing is written or logged out yet; tap Apply to finish or Clear to cancel.";
 "CACHE_EDIT_NOTHING_PENDING" = "No pending changes to apply.";
+"CACHE_LOCK_FAILED" = "Could not change the lock on %@: %@";
+"CACHE_LOCKED_BLOCKED" = "%@ is locked. Unlock it before replacing or restoring";
+"CACHE_LOCK" = "Lock";
+"CACHE_UNLOCK" = "Unlock";
+"CACHE_CLEAR_RESPRING_TITLE" = "Respring to take effect?";
+"CACHE_CLEAR_RESPRING_MESSAGE" = "The cache is empty, but the CarPlay daemon still holds the old wallpaper index. A respring resets it so wallpapers are regenerated on the next connection. Respring now?";
+"CACHE_CLEAR_RESPRING_NOW" = "Respring now";
+"CACHE_CLEAR_RESPRING_LATER" = "Later";

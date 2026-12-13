@@ -253,6 +253,27 @@ final class CacheEditStore: ObservableObject {
         publish()
     }
 
+    /// Sets the user-immutable flag on one cache file. Runs inside the
+    /// container scope so the flag change is authorized like any write.
+    @MainActor
+    func setCacheLock(_ target: WallpaperTarget, locked: Bool) async throws {
+        try beginWork()
+        defer { isWorking = false }
+        try await Task.detached(priority: .userInitiated) {
+            let resolved = try ContainerResolver().resolve()
+            guard target.path == resolved.cacheDirectory + "/" + target.fileName,
+                  WQWhitelist.isAllowedCacheFile(target.path, in: resolved.cacheDirectory) else {
+                throw CCError.outsideWhitelist(target.path)
+            }
+            try CacheAccess.shared.withAccess(containerPath: resolved.containerPath) {
+                guard try WQWhitelist.cacheDirectoryExists(resolved.cacheDirectory) else { throw CCError.cacheNotFound }
+                let files = try ContainerResolver.cacheFiles(in: resolved.cacheDirectory)
+                guard files.contains(where: { $0.path == target.path }) else { throw CCError.cacheNotFound }
+                try CacheLockStore.apply(target.path, locked: locked)
+            }
+        }.value
+    }
+
     @MainActor
     func clearPending(for target: WallpaperTarget) async throws {
         try beginWork()

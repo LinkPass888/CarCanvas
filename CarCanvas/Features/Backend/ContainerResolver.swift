@@ -204,6 +204,7 @@ final class ContainerResolver {
         let files = try CacheAccess.shared.withAccess(containerPath: container) {
             let targets = try Self.cacheFiles(in: cacheDirectory)
             HistoryStore.shared.backUpMissingOriginals(targets)
+            Self.refreshLockState(for: targets)
             return targets
         }
         CCLog.info("cache files accepted: \(files.count) (route: \(route))")
@@ -216,6 +217,16 @@ final class ContainerResolver {
         // An identified container with an empty/missing fixed cache remains
         // usable for explicit cleanup. Creation/apply still check their inputs.
         return Resolved(containerPath: container, cacheDirectory: cacheDirectory, files: files)
+    }
+
+    /// Reads the immutable flag of every cache file. Called inside a scope;
+    /// the result feeds the lock buttons and the write guard.
+    static func refreshLockState(for targets: [WallpaperTarget]) {
+        var locked: Set<String> = []
+        for target in targets {
+            if CacheLockStore.readLocked(target.path) == true { locked.insert(target.fileName) }
+        }
+        DispatchQueue.main.async { CacheLockStore.shared.lockedFileNames = locked }
     }
 
     /// Re-enumerate INSIDE the caller's existing scope before reading/writing.

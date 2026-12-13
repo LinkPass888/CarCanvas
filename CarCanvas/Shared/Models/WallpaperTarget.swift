@@ -35,6 +35,8 @@ enum CCError: LocalizedError {
     case backupFailed
     case verificationFailed
     case nothingSelected
+    case fileLockFailed(String, String)
+    case fileLocked(String)
 
     var errorDescription: String? {
         switch self {
@@ -54,6 +56,8 @@ enum CCError: LocalizedError {
         case .backupFailed:         return "Backup failed; refusing to overwrite the original."
         case .verificationFailed:   return "Post-write size check failed; rolled back."
         case .nothingSelected:      return L("CACHE_EDIT_NOTHING_PENDING")
+        case .fileLockFailed(let n, let r): return LF("CACHE_LOCK_FAILED", n, r)
+        case .fileLocked(let n):     return LF("CACHE_LOCKED_BLOCKED", n)
         }
     }
 }

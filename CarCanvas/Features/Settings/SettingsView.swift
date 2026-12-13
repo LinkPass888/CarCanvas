@@ -8,6 +8,8 @@ struct SettingsView: View {
     @State private var showClear = false
     @State private var showLogViewer = false
     @State private var isClearing = false
+    @State private var showRespringPrompt = false
+    @State private var isRespringing = false
     @State private var message: String?
     @State private var messageIsError = false
 
@@ -105,6 +107,11 @@ struct SettingsView: View {
         .sheet(isPresented: $showLogViewer) {
             LogViewerView()
         }
+        .confirmationDialog(L("CACHE_CLEAR_RESPRING_TITLE"), isPresented: $showRespringPrompt) {
+            Button(L("CACHE_CLEAR_RESPRING_NOW")) { isRespringing = true }
+            Button(L("CACHE_CLEAR_RESPRING_LATER"), role: .cancel) {}
+        } message: { Text(L("CACHE_CLEAR_RESPRING_MESSAGE")) }
+        .fullScreenCover(isPresented: $isRespringing) { NeoSpringOverlay() }
     }
 
     private func clearCache() {
@@ -115,6 +122,9 @@ struct SettingsView: View {
                 let count = try await edits.clearCacheAndBackups()
                 message = LF("CACHE_CLEAR_DONE", count)
                 messageIsError = false
+                // The CarPlay daemon keeps its own index of the cache; it only
+                // regenerates wallpapers after that index is reset by a respring.
+                showRespringPrompt = true
             } catch {
                 message = error.localizedDescription
                 messageIsError = true

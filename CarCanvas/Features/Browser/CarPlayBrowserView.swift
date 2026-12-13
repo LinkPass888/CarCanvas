@@ -11,6 +11,7 @@ struct CarPlayBrowserView: View {
     @EnvironmentObject private var settings: SettingsStore
     @StateObject private var store = CarPlayBrowserStore.shared
     @StateObject private var edits = CacheEditStore.shared
+    @StateObject private var locks = CacheLockStore.shared
     @State private var pickedItem: PhotosPickerItem?
     @State private var pickedTarget: WallpaperTarget?
     @State private var showPhotoPicker = false
@@ -79,8 +80,9 @@ struct CarPlayBrowserView: View {
                                    statusIsPending: hasPending(target),
                                    canPick: canPick(target), canRestore: canRestore(target),
                                    canClear: hasPending(target) && edits.isReady && !edits.isWorking && !isPreparingCrop,
+                                   locked: locks.isLocked(target.fileName),
                                    onPick: { pick(target) }, onRestore: { restore(target) },
-                                   onClear: { clear(target) })
+                                   onClear: { clear(target) }, onToggleLock: { toggleLock(target) })
                     .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
                 }
                 if edits.isWorking || isPreparingCrop { ProgressView(L("COMMON_PLEASE_WAIT")) }
@@ -237,14 +239,16 @@ struct CarPlayBrowserView: View {
     }
 
     private func canPick(_ target: WallpaperTarget) -> Bool {
-        edits.isReady && !edits.isWorking && !store.isLoading && !isPreparingCrop
+        !locks.isLocked(target.fileName)
+            && edits.isReady && !edits.isWorking && !store.isLoading && !isPreparingCrop
             && !showPhotoPicker && preparedCrop == nil && cropSelection == nil
             && store.targets.contains(where: { $0.path == target.path })
             && !history.backupFailures.contains(target.fileName)
     }
 
     private func canRestore(_ target: WallpaperTarget) -> Bool {
-        edits.isReady && !edits.isWorking && !store.isLoading && !isPreparingCrop && !hasPending(target)
+        !locks.isLocked(target.fileName)
+            && edits.isReady && !edits.isWorking && !store.isLoading && !isPreparingCrop && !hasPending(target)
             && edits.appliedTargets.contains(where: { $0.path == target.path })
             && history.originalBackups.contains(where: { $0.cacheFileName == target.fileName })
             && !history.backupFailures.contains(target.fileName)
@@ -281,6 +285,16 @@ struct CarPlayBrowserView: View {
         }
     }
 
+    private func toggleLock(_ target: WallpaperTarget) {
+        let locking = !locks.isLocked(target.fileName)
+        Task {
+            do {
+                try await edits.setCacheLock(target, locked: locking)
+                locks.setLocked(target.fileName, locked: locking)
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+
     private func apply() {
         Task {
             do {
@@ -314,9 +328,11 @@ private struct CacheTargetRow: View {
     let canPick: Bool
     let canRestore: Bool
     let canClear: Bool
+    let locked: Bool
     let onPick: () -> Void
     let onRestore: () -> Void
     let onClear: () -> Void
+    let onToggleLock: () -> Void
 
     var body: some View {
         let previewImage = image
@@ -381,6 +397,15 @@ private struct CacheTargetRow: View {
             }
 
             HStack(spacing: 10) {
+                Button(action: onToggleLock) {
+                    Image(systemName: locked ? "lock.fill" : "lock.open.fill")
+                        .font(.footnote.weight(.semibold))
+                        .frame(width: 34, height: 30)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(locked ? .red : .red.opacity(0.75))
+                .clipShape(Capsule())
+                .accessibilityLabel(locked ? L("CACHE_UNLOCK") : L("CACHE_LOCK"))
                 Button(action: onRestore) {
                     HStack(spacing: 6) {
                         Image(systemName: "arrow.uturn.backward")

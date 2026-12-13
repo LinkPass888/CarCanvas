@@ -93,7 +93,7 @@
 "SETTINGS_TITLE" = "设置";
 "WALLPAPER_CACHE_NOT_FOUND" = "未找到 CarPlayWallpaper 容器 / 壁纸缓存。\n请先打开一次 CarPlay，然后在 CarCanvas 中重试。";
 "WALLPAPER_CLEAR" = "清除缓存及全部备份";
-"WALLPAPER_CLEAR_CONFIRM_MESSAGE" = "要删除 CarPlay 壁纸缓存和本地全部备份吗？原件、旧副本和备份索引会被永久删除。待应用的照片／恢复以及已应用状态也会清空。\n\n旧版本地导出文件和历史记录会保留。不会自动注销或重启；清理完成后请手动注销并重连 CarPlay。";
+"WALLPAPER_CLEAR_CONFIRM_MESSAGE" = "要删除 CarPlay 壁纸缓存和本地全部备份吗？原件、旧副本和备份索引会被永久删除。待应用的照片／恢复以及已应用状态也会清空。\n\n旧版本地导出文件和历史记录会保留。清理完成后会提示是否注销。";
 "WALLPAPER_CLEAR_CONFIRM_TITLE" = "清除 CarPlay 壁纸缓存？";
 "WALLPAPER_CLEAR_SAVED_DATA" = "清除CarPlay壁纸缓存";
 "SETTINGS_SECTION_CPBITMAP" = "CPBitmap";
@@ -133,7 +133,7 @@
 "BROWSER_BACKUPS" = "备份";
 "BROWSER_PREVIEW_FAILED" = "预览不可用";
 "SETTINGS_CACHE_CLEAR_FOOTER" = "清除壁纸缓存来强制恢复默认壁纸";
-"CACHE_CLEAR_DONE" = "已删除 %ld 个缓存文件、本地全部备份和待应用／已应用状态，旧版本地导出文件已保留。请手动注销、重连 CarPlay 并重新选择系统图案，在真机上确认恢复结果。";
+"CACHE_CLEAR_DONE" = "已删除 %ld 个缓存文件、本地全部备份和待应用／已应用状态，旧版本地导出文件已保留。";
 "CACHE_CLEAR_ROLLBACK_FAILED" = "%@ 清理回滚未能恢复部分已删除文件，请查看会话日志。";
 "CACHE_EDIT_STATE_UNREADABLE" = "无法读取已保存的缓存修改索引。为保留数据，已禁止修改和清理，请查看会话日志。";
 "CACHE_EDIT_BUSY" = "另一个缓存操作尚未完成，请稍候。";
@@ -149,3 +149,11 @@
 "CACHE_RESTORE_ALL_TITLE" = "暂存全部原件的恢复？";
 "CACHE_RESTORE_ALL_MESSAGE" = "将当前列表中有效原件的恢复加入待应用列表，只替换这些文件名对应的待应用照片或恢复。此时不会写入或注销；点“应用”完成，或点“清空”撤销。";
 "CACHE_EDIT_NOTHING_PENDING" = "没有待应用的修改。";
+"CACHE_LOCK_FAILED" = "无法更改 %@ 的锁定状态：%@";
+"CACHE_LOCKED_BLOCKED" = "%@ 已锁定，请先解锁再替换或恢复";
+"CACHE_LOCK" = "锁定";
+"CACHE_UNLOCK" = "解锁";
+"CACHE_CLEAR_RESPRING_TITLE" = "注销以生效？";
+"CACHE_CLEAR_RESPRING_MESSAGE" = "缓存已清空，但 CarPlay 守护进程仍记着旧的壁纸索引。注销后索引才会重置，下次连车重新生成壁纸。现在注销吗？";
+"CACHE_CLEAR_RESPRING_NOW" = "立即注销";
+"CACHE_CLEAR_RESPRING_LATER" = "稍后";

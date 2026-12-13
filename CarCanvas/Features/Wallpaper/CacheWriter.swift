@@ -68,6 +68,8 @@ final class CacheWriter {
             let files = try ContainerResolver.cacheFiles(in: resolved.cacheDirectory)
             let currentTarget = files.first(where: { $0.path == target.path && $0.fileName == target.fileName })
             if let currentTarget, currentTarget.byteCount > 256 * 1024 * 1024 { throw CCError.templateUnreadable(target.fileName) }
+            // A user-locked file must not be touched until it is unlocked.
+            if CacheLockStore.readLocked(target.path) == true { throw CCError.fileLocked(target.fileName) }
             let payload: Data
             switch edit.action {
             case .replace:
@@ -140,10 +142,16 @@ final class CacheWriter {
                 for target in targets {
                     let copy = temporary.appendingPathComponent(target.fileName)
                     guard try existingData(at: target.path) == Data(contentsOf: copy) else { throw failure(L("CACHE_EDIT_TARGET_CHANGED")) }
+                    // Clearing implies unlocking: a still-locked file would
+                    // refuse removal and leave the cache half-cleared.
+                    if CacheLockStore.readLocked(target.path) == true {
+                        try CacheLockStore.apply(target.path, locked: false)
+                    }
                     try manager.removeItem(atPath: target.path)
                     removed.append(target)
                     changed = true
                 }
+                DispatchQueue.main.async { CacheLockStore.shared.lockedFileNames = [] }
                 guard try ContainerResolver.cacheFiles(in: resolved.cacheDirectory).isEmpty,
                       let prepared = backupPurge else { throw CCError.verificationFailed }
                 try editStore.reset(using: editSnapshot)
