@@ -41,7 +41,6 @@ https://linkpass888.github.io/Sideload/source.json
 
 ## 已知限制
 
-- **缓存上限 12 个，未锁定最多 6 个。** 不锁定只能缓存 6 个壁纸文件，每锁定一个可以多存一个，最多 12 个全部存入；最多只能解锁 6 个，多了会被系统清除。
 - **签名 Bundle ID（blobswap）。** 如果签名证书只有一个显式 App ID，或者与其他 hotd0g 工具共存时遇到连接错误，可先用 [YangJiiii/blobswap](https://github.com/YangJiiii/blobswap)（hotd0g 激活助手）激活一次，再在「设置 → 沙盒 Token（blobswap）」粘贴 Token，之后可用任意 Bundle ID 运行。
 
 ## 备份与维护

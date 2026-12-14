@@ -41,7 +41,6 @@ Alternatively, download `CarCanvas-v*-unsigned.ipa` from [Releases](https://gith
 
 ## Known limitations
 
-- **At most 12 cached wallpapers, at most 6 unlocked.** Without locking, only 6 wallpaper files are cached; each locked file lets you keep one more, up to all 12. At most 6 can stay unlocked; any more are cleared by the system.
 - **Signing Bundle ID (blobswap).** If your certificate has a single explicit App ID, or connections fail alongside other hotd0g tools, activate once with [YangJiiii/blobswap](https://github.com/YangJiiii/blobswap) (the hotd0g activation helper), then paste the token in Settings → Sandbox Token (blobswap). CarCanvas then runs with any Bundle ID.
 
 ## Backup and maintenance

@@ -41,7 +41,6 @@ https://linkpass888.github.io/Sideload/source.json
 
 ## 既知の制限
 
-- **キャッシュは最大12個、未ロックは最大6個。** ロックしない場合、キャッシュできる壁紙ファイルは6つまでです。1つロックするごとにもう1つ多く、最大12個すべて保存できます。ロック解除できるのは最大6つまでで、それ以上はシステムに削除されます。
 - **署名 Bundle ID（blobswap）。** 証明書に単一の明示的 App ID しかない場合や、他の hotd0g ツールと共存して接続に失敗する場合は、[YangJiiii/blobswap](https://github.com/YangJiiii/blobswap)（hotd0g 有効化ヘルパー）で一度有効化し、「設定 → サンドボックス Token（blobswap）」に Token を貼り付けてください。以降は任意の Bundle ID で動作します。
 
 ## バックアップとメンテナンス
