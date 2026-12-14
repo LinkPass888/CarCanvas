@@ -34,6 +34,33 @@ struct SettingsView: View {
             }
 
             Section {
+                Button { pasteToken() } label: {
+                    Label(L("TOKEN_PASTE"), systemImage: "doc.on.clipboard")
+                }
+                if !tokenPaths.isEmpty {
+                    Button(role: .destructive) {
+                        SandboxTokenStore.clearImportedTokens()
+                        tokenPaths = []
+                        tokenMessage = L("TOKEN_CLEARED")
+                    } label: {
+                        Label(L("TOKEN_CLEAR"), systemImage: "trash")
+                    }
+                }
+            } header: {
+                Text(L("TOKEN_SECTION_TITLE"))
+            } footer: {
+                Text(L("TOKEN_FOOTER"))
+            }
+
+            if !tokenPaths.isEmpty {
+                Section(L("TOKEN_ACTIVE")) {
+                    ForEach(tokenPaths, id: \.self) { p in
+                        Text(p).font(.caption.monospaced()).foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            Section {
                 Picker(selection: $settings.channelOrder) {
                     ForEach(CPBitmapTemplate.ChannelOrder.allCases) { order in
                         Text(order.label).tag(order)
@@ -79,33 +106,6 @@ struct SettingsView: View {
                 }
                 Link(destination: URL(string: "https://github.com/YangJiiii/blobswap")!) {
                     Label("YangJiiii / blobswap", systemImage: "link")
-                }
-            }
-
-            Section {
-                Button { pasteToken() } label: {
-                    Label(L("TOKEN_PASTE"), systemImage: "doc.on.clipboard")
-                }
-                if !tokenPaths.isEmpty {
-                    Button(role: .destructive) {
-                        SandboxTokenStore.clearImportedTokens()
-                        tokenPaths = []
-                        tokenMessage = L("TOKEN_CLEARED")
-                    } label: {
-                        Label(L("TOKEN_CLEAR"), systemImage: "trash")
-                    }
-                }
-            } header: {
-                Text(L("TOKEN_SECTION_TITLE"))
-            } footer: {
-                Text(L("TOKEN_FOOTER"))
-            }
-
-            if !tokenPaths.isEmpty {
-                Section(L("TOKEN_ACTIVE")) {
-                    ForEach(tokenPaths, id: \.self) { p in
-                        Text(p).font(.caption.monospaced()).foregroundStyle(.secondary)
-                    }
                 }
             }
 
