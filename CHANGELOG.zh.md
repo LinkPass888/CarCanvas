@@ -2,6 +2,17 @@
 
 [English](CHANGELOG.md) · **简体中文** · [日本語](CHANGELOG.ja.md)
 
+## 3.0.2 — build 10
+
+### 新增
+- **沙盒 Token（blobswap）。** 设置里可从剪贴板粘贴并激活 YangJiiii/blobswap（hotd0g 激活助手）的沙盒 Token，激活一次后用任意 Bundle ID 都能运行，无需与签名证书绑定的精确 App ID；可查看当前生效的 Token 路径，也可清除已导入的 Token。入口在设置指南下方。
+
+### 修复
+- **清除缓存回滚时恢复锁定标记。** 清除失败回滚后，壁纸的锁定状态不再丢失。
+
+### 变更
+- **致谢增加 YangJiiii / blobswap。**
+
 ## 3.0.1 — build 9
 
 ### 新增

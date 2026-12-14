@@ -2,6 +2,17 @@
 
 **English** · [简体中文](CHANGELOG.zh.md) · [日本語](CHANGELOG.ja.md)
 
+## 3.0.2 — build 10
+
+### Added
+- **Sandbox Token (blobswap).** Paste and activate a sandbox token from YangJiiii/blobswap (the hotd0g activation helper) in Settings. Activate once and CarCanvas runs with any Bundle ID, no longer tied to the exact App ID in your signing certificate. View the active token paths or clear imported tokens. The entry sits under the guide in Settings.
+
+### Fixed
+- **Lock flags restored when a cache clear rolls back.** If clearing fails and rolls back, wallpapers no longer lose their locked state.
+
+### Changed
+- **Credits now include YangJiiii / blobswap.**
+
 ## 3.0.1 — build 9
 
 ### Added
