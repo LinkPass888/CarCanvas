@@ -1428,3 +1428,16 @@ NSDictionary *hd_set_file_locked(NSString *path, BOOL locked) {
     }
     return @{ @"ok": @YES, @"stage": @"done", @"locked": @(nowLocked) };
 }
+
+int64_t hd_consume_token(NSString *token) {
+    if (!token.length) return -1;
+    const char *utf8 = token.UTF8String;
+    if (!utf8 || utf8[0] == '\0') return -1;
+    int64_t handle = sandbox_extension_consume(utf8);
+    if (handle >= 0) {
+        L(@"consume_token: ok (handle %lld)", handle);
+    } else {
+        L(@"consume_token: failed (errno=%d)", errno);
+    }
+    return handle;
+}

@@ -157,3 +157,12 @@
 "CACHE_CLEAR_RESPRING_MESSAGE" = "キャッシュは空になりましたが、CarPlay デーモンには古い壁紙インデックスが残っています。リスプリングでリセットされ、次回接続時に壁紙が再生成されます。今リスプリングしますか？";
 "CACHE_CLEAR_RESPRING_NOW" = "今リスプリング";
 "CACHE_CLEAR_RESPRING_LATER" = "後で";
+"TOKEN_SECTION_TITLE" = "サンドボックストークン（blobswap）";
+"TOKEN_PASTE" = "クリップボードから貼り付けて有効化";
+"TOKEN_CLEAR" = "インポートしたトークンを削除";
+"TOKEN_FOOTER" = "YangJiiii/blobswap（hotd0g アクティベーションヘルパー）からコピーしたサンドボックストークンを貼り付けると、証明書の正確な App ID に縛られず任意の Bundle ID で CarCanvas を実行できます。";
+"TOKEN_ACTIVE" = "有効なトークンのパス";
+"TOKEN_CLIPBOARD_EMPTY" = "クリップボードが空です。";
+"TOKEN_IMPORTED" = "トークンをインポートして有効化しました。";
+"TOKEN_INVALID" = "無効または期限切れのサンドボックストークンです。";
+"TOKEN_CLEARED" = "インポートしたトークンを削除しました。";

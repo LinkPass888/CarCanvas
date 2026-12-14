@@ -12,6 +12,8 @@ struct SettingsView: View {
     @State private var isRespringing = false
     @State private var message: String?
     @State private var messageIsError = false
+    @State private var tokenPaths: [String] = SandboxTokenStore.activeTokenPaths
+    @State private var tokenMessage: String?
 
     private var appVersion: String {
         let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-"
@@ -75,6 +77,36 @@ struct SettingsView: View {
                 Link(destination: URL(string: "https://github.com/Dcsyhi1998/CarCanvas")!) {
                     Label("Dcsyhi / CarCanvas", systemImage: "link")
                 }
+                Link(destination: URL(string: "https://github.com/YangJiiii/blobswap")!) {
+                    Label("YangJiiii / blobswap", systemImage: "link")
+                }
+            }
+
+            Section {
+                Button { pasteToken() } label: {
+                    Label(L("TOKEN_PASTE"), systemImage: "doc.on.clipboard")
+                }
+                if !tokenPaths.isEmpty {
+                    Button(role: .destructive) {
+                        SandboxTokenStore.clearImportedTokens()
+                        tokenPaths = []
+                        tokenMessage = L("TOKEN_CLEARED")
+                    } label: {
+                        Label(L("TOKEN_CLEAR"), systemImage: "trash")
+                    }
+                }
+            } header: {
+                Text(L("TOKEN_SECTION_TITLE"))
+            } footer: {
+                Text(L("TOKEN_FOOTER"))
+            }
+
+            if !tokenPaths.isEmpty {
+                Section(L("TOKEN_ACTIVE")) {
+                    ForEach(tokenPaths, id: \.self) { p in
+                        Text(p).font(.caption.monospaced()).foregroundStyle(.secondary)
+                    }
+                }
             }
 
             Section {
@@ -109,11 +141,28 @@ struct SettingsView: View {
         .sheet(isPresented: $showLogViewer) {
             LogViewerView()
         }
+        .alert(L("TOKEN_SECTION_TITLE"), isPresented: Binding(
+            get: { tokenMessage != nil },
+            set: { if !$0 { tokenMessage = nil } }
+        )) {
+            Button(L("COMMON_OK")) { tokenMessage = nil }
+        } message: { Text(tokenMessage ?? "") }
         .confirmationDialog(L("CACHE_CLEAR_RESPRING_TITLE"), isPresented: $showRespringPrompt) {
             Button(L("CACHE_CLEAR_RESPRING_NOW")) { isRespringing = true }
             Button(L("CACHE_CLEAR_RESPRING_LATER"), role: .cancel) {}
         } message: { Text(L("CACHE_CLEAR_RESPRING_MESSAGE")) }
         .fullScreenCover(isPresented: $isRespringing) { NeoSpringOverlay() }
+    }
+
+    private func pasteToken() {
+        guard let raw = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !raw.isEmpty else {
+            tokenMessage = L("TOKEN_CLIPBOARD_EMPTY")
+            return
+        }
+        let result = SandboxTokenStore.importTokens(raw)
+        tokenPaths = SandboxTokenStore.activeTokenPaths
+        tokenMessage = result.consumed > 0 ? L("TOKEN_IMPORTED") : L("TOKEN_INVALID")
     }
 
     private func clearCache() {

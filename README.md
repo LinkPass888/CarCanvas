@@ -63,7 +63,7 @@ bash scripts/build-unsigned-ipa.sh
 
 [GPL-3.0-or-later](LICENSE) · [Component licenses](THIRD_PARTY_LICENSES/README.md)
 
-Thanks to [hotd0g](https://github.com/lostfnm/hotd0g) and the [original CarCanvas](https://github.com/Dcsyhi1998/CarCanvas).
+Thanks to [hotd0g](https://github.com/lostfnm/hotd0g), [blobswap](https://github.com/YangJiiii/blobswap), and the [original CarCanvas](https://github.com/Dcsyhi1998/CarCanvas).
 
 [Telegram](https://t.me/linkpass666) · [Afdian](https://afdian.com/a/linkpass)
 

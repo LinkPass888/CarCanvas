@@ -42,6 +42,7 @@ https://linkpass888.github.io/Sideload/source.json
 ## 已知限制
 
 - **最多 6 个缓存壁纸。** CarPlay 只保留当前在壁纸选择器中选中的壁纸，因此缓存目录最多有 6 个文件，而不是历史上用过的全部壁纸。
+- **多工具共存（blobswap）。** 如果你的签名证书只有一个显式 App ID，或者与其他 `hotd0g` 工具共存时遇到 4097，可先用 [YangJiiii/blobswap](https://github.com/YangJiiii/blobswap)（`hotd0g` 激活助手）激活一次，再在「设置 → 沙盒 Token（blobswap）」粘贴 Token，之后 CarCanvas 可用任意 Bundle ID 运行。
 
 ## 备份与维护
 
@@ -63,7 +64,7 @@ bash scripts/build-unsigned-ipa.sh
 
 [GPL-3.0-or-later](LICENSE) · [组件许可](THIRD_PARTY_LICENSES/README.md)
 
-感谢 [hotd0g](https://github.com/lostfnm/hotd0g) 与 [原始 CarCanvas](https://github.com/Dcsyhi1998/CarCanvas)。
+感谢 [hotd0g](https://github.com/lostfnm/hotd0g)、[blobswap](https://github.com/YangJiiii/blobswap) 与 [原始 CarCanvas](https://github.com/Dcsyhi1998/CarCanvas)。
 
 [Telegram 频道](https://t.me/linkpass666) · [爱发电](https://afdian.com/a/linkpass)
 

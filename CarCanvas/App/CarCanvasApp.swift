@@ -14,6 +14,8 @@ struct CarCanvasApp: App {
     init() {
         CCLog.startSession()
         _ = Self.startupScan
+        let paths = SandboxTokenStore.consumeSavedTokens()
+        if !paths.isEmpty { CCLog.info("consumed sandbox tokens for: \(paths.joined(separator: ", "))") }
     }
 
     var body: some Scene {

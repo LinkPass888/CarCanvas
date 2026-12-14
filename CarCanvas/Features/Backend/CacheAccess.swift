@@ -50,6 +50,17 @@ final class CacheAccess {
                           userInfo: [NSLocalizedDescriptionKey: "Nested CarPlay extension access."])
         }
         guard grantedDirectories.insert(containerPath).inserted else { return }
+
+        // An external blobswap token covering this container lets every open
+        // below it succeed without the hotd0g XPC chain.
+        if SandboxTokenStore.hasTokenCoverage(for: containerPath) {
+            if opensPath(containerPath) {
+                CCLog.info("sandbox token covers container: \(containerPath)")
+                return
+            }
+            grantedDirectories.remove(containerPath)
+        }
+
         let result = hd_grant_path(containerPath)
         guard bool(result, "ok") else {
             grantedDirectories.remove(containerPath)
@@ -59,6 +70,16 @@ final class CacheAccess {
             throw CCError.accessFailed(-1)
         }
         CCLog.info("hotd0g granted container: \(containerPath)")
+    }
+
+    /// True when the target directory actually opens read-only under the
+    /// current process extensions. A token whose scope does not reach the
+    /// path leaves the caller to fall back to hotd0g.
+    private func opensPath(_ path: String) -> Bool {
+        let fd = open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+        guard fd >= 0 else { return false }
+        close(fd)
+        return true
     }
 
     /// Identifier-only discovery. Callers supply paths from ContainerManager,

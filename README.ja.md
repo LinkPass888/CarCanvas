@@ -41,6 +41,7 @@ https://linkpass888.github.io/Sideload/source.json
 
 ## 既知の制限
 
+- **他の `hotd0g` ツールとの共存（`blobswap`）。** 証明書に単一の明示的 App ID しかない場合や直接接続で 4097 が出る場合は、[YangJiiii/blobswap](https://github.com/YangJiiii/blobswap) で一度有効化し、**設定 → サンドボックストークン（blobswap）** にトークンを貼り付けると任意の Bundle ID で動作します。
 - **キャッシュされる壁紙は最大 6 枚です。** CarPlay は壁紙ピッカーで現在選択されている壁紙のみを保持するため、キャッシュディレクトリのファイルは最大 6 個です。
 
 ## バックアップとメンテナンス
