@@ -30,24 +30,24 @@ Alternatively, download `CarCanvas-v*-unsigned.ipa` from [Releases](https://gith
 
 ## Quick start
 
-1. In CarPlay **Settings → Wallpaper**, pick a patterned wallpaper to generate the cache. **The system caches at most six wallpapers.**
+1. In CarPlay **Settings → Wallpaper**, switch through the patterned wallpapers to download their caches. If no wallpapers appear in CarCanvas, start here.
 
    ![CarPlay wallpaper picker](docs/carplay-wallpaper-picker.png)
 
-2. Open CarCanvas's **CarPlay** tab and tap **Retry**.
-3. Tap the target file's preview and choose a photo. Each file is edited independently; changes are staged locally.
-4. Tap **Apply** to write the pending changes.
-5. After the interface reload, reconnect CarPlay to view the wallpaper.
+2. Open the **Wallpapers** tab. Cached wallpapers are listed in two columns sorted by filename (Light before Dark). Without locking, only 6 files are cached; tap **Lock** to protect a file from system cleanup — each locked file lets you keep one more, up to all 12. The header shows locked/unlocked counts with Lock All and Unlock All.
+3. Tap **Replace** under a wallpaper and choose a photo. Pinch to zoom in crop (1–5×), double-tap to reset. Each file is edited independently and staged locally; the **×** at the preview's bottom-left cancels only that pending edit.
+4. Tap **Apply** to write the pending changes; the device resprings automatically to reload.
+5. Reconnect CarPlay to view the wallpaper.
 
 ## Known limitations
 
-- **At most six cached wallpapers.** CarPlay keeps the wallpapers currently selected in its picker, so the cache directory holds up to six files rather than every wallpaper you have ever used.
+- **At most 12 cached wallpapers, at most 6 unlocked.** Without locking, only 6 wallpaper files are cached; each locked file lets you keep one more, up to all 12. At most 6 can stay unlocked; any more are cleared by the system.
+- **Signing Bundle ID (blobswap).** If your certificate has a single explicit App ID, or connections fail alongside other hotd0g tools, activate once with [YangJiiii/blobswap](https://github.com/YangJiiii/blobswap) (the hotd0g activation helper), then paste the token in Settings → Sandbox Token (blobswap). CarCanvas then runs with any Bundle ID.
 
 ## Backup and maintenance
 
-- Newly discovered cache files are backed up automatically. Stage a per-file or unified **Restore**, then tap **Apply**.
-- **Clear** beside a preview only cancels that pending edit; it does not delete the system cache.
-- The cache-clear option in **Settings** permanently deletes wallpaper caches, all backups and edit state. Old exports/history remain. This is maintenance, not a required setup step.
+- A newly discovered cache file is backed up only the first time it is read and never overwritten; backups stay even after their wallpaper is deleted. Backups live in the **Backups** tab: long-press one to preview and restore it individually, or restore all. Restores are staged — go back to the Wallpapers tab and tap **Apply**.
+- The cache-clear option in **Settings** permanently deletes wallpaper caches, all backups and edit state, then offers to respring now or later. This is maintenance, not a required setup step.
 
 ## Build
 
