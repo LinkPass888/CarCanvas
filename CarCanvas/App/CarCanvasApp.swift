@@ -24,7 +24,7 @@ struct CarCanvasApp: App {
                 .environmentObject(settings)
                 .environmentObject(history)
         }
-        .onChange(of: scenePhase) { _, phase in
+        .onChange(of: scenePhase) { phase in
             switch phase {
             case .active:
                 CCLog.event("scene active")
