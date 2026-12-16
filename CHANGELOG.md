@@ -2,6 +2,14 @@
 
 **English** · [简体中文](CHANGELOG.zh.md) · [日本語](CHANGELOG.ja.md)
 
+## 3.0.3 — build 11
+
+### Fixed
+- **Would not open on iOS 16 (#3).** The build target was mistakenly set to iOS 26, crashing on older systems; it now builds for iOS 16.0.
+
+### Changed
+- **README tutorial and limitations updated.** The guide now matches cache locking, the Backups tab and the Replace button; the obsolete six-wallpaper cache limit is gone.
+
 ## 3.0.2 — build 10
 
 ### Added
