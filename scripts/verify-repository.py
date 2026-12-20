@@ -275,14 +275,43 @@ for lang in LANGS:
 
 
 print()
-print("== 4. No App Group, no old exploit ==")
-check(not (ROOT / "vendor" / "worse_query").exists(), "vendor/worse_query removed", "vendor/worse_query still present")
-check(not (ROOT / "CarCanvas" / "CarCanvas.entitlements").exists(),
-      "entitlements file removed (hotd0g needs no entitlement)",
-      "CarCanvas.entitlements still present")
-check("CODE_SIGN_ENTITLEMENTS" not in (ROOT / "project.yml").read_text(encoding="utf-8"),
-      "project.yml no longer references entitlements", "project.yml still sets CODE_SIGN_ENTITLEMENTS")
-check(not list((ROOT / "CarCanvas").rglob("CCAppGroup.*")), "CCAppGroup removed", "CCAppGroup still present")
+print("== 4. Both exploits vendored; App Group discovered at runtime ==")
+check((ROOT / "vendor" / "worse_query").is_dir(), "vendor/worse_query present", "vendor/worse_query missing")
+check((ROOT / "vendor" / "hotd0g").is_dir(), "vendor/hotd0g present", "vendor/hotd0g missing")
+aga_h = ROOT / "CarCanvas" / "Features" / "Backend" / "CCAppGroup.h"
+aga_m = ROOT / "CarCanvas" / "Features" / "Backend" / "CCAppGroup.m"
+ent = ROOT / "CarCanvas" / "CarCanvas.entitlements"
+info = ROOT / "CarCanvas" / "Info.plist"
+if check(aga_h.is_file() and aga_m.is_file(), "runtime App Group resolver present",
+         "CCAppGroup.h/.m missing"):
+    m_text = aga_m.read_text(encoding="utf-8")
+    check("SecTaskCopyValueForEntitlement" in m_text,
+          "reads the entitlement from its own signature",
+          "does not read the signed entitlement")
+    check("containerURLForSecurityApplicationGroupIdentifier" in m_text,
+          "only accepts a reachable group (entitled != reachable)",
+          "reachability check missing")
+    check("CCAppGroupResetCachesDirectory" in m_text and "rename(" in m_text,
+          "stale Caches symlink is moved aside, not deleted",
+          "no interrupted-swap recovery")
+    check("dlopen(\"/System/Library/Frameworks/Security.framework/Security\"" in m_text,
+          "SecTask resolved with dlopen/dlsym (no private header)",
+          "SecTask is not resolved dynamically")
+    check("#import <Security/SecTask.h>" not in m_text,
+          "no private SecTask header imported",
+          "private SecTask header imported")
+if check(ent.is_file() and info.is_file(), "entitlements and Info.plist exist",
+         "entitlements or Info.plist missing"):
+    import plistlib as _pl
+    ent_groups = _pl.loads(ent.read_bytes()).get("com.apple.security.application-groups") or []
+    check(bool(ent_groups),
+          "entitlements declares at least one App Group capability (%s)" % (ent_groups[0] if ent_groups else "-"),
+          "entitlements declares no App Group")
+    check("CCAppGroupIdentifier" not in _pl.loads(info.read_bytes()),
+          "Info.plist no longer hard-codes a group identifier",
+          "Info.plist still hard-codes CCAppGroupIdentifier")
+check("CODE_SIGN_ENTITLEMENTS" in (ROOT / "project.yml").read_text(encoding="utf-8"),
+      "project.yml references the entitlements file", "project.yml missing CODE_SIGN_ENTITLEMENTS")
 
 
 print("== 5. GitHub Actions workflow ==")
@@ -316,20 +345,26 @@ if check(wf.is_file() and bld.is_file(), "workflow + build script exist",
 
 
 print()
-print("== 6. Vendored hotd0g / GPL ==")
-VENDOR = ROOT / "vendor" / "hotd0g"
-for name in ("Hotd0gShim.m", "Hotd0gShim.h", "NOTICE.md"):
-    check((VENDOR / name).is_file(), "vendored " + name, "missing vendor file " + name)
+print("== 6. Vendored exploits / GPL ==")
+for vendor, names in (
+    ("hotd0g", ("Hotd0gShim.m", "Hotd0gShim.h", "NOTICE.md")),
+    ("worse_query", ("worse_query.m", "worse_query.h", "pathleak.m", "pathleak.h", "NOTICE.md")),
+):
+    VENDOR = ROOT / "vendor" / vendor
+    for name in names:
+        check((VENDOR / name).is_file(), "vendored %s/%s" % (vendor, name),
+              "missing vendor file %s/%s" % (vendor, name))
 lic = ROOT / "THIRD_PARTY_LICENSES" / "hotd0g-GPL-3.0.txt"
+wq_lic = ROOT / "THIRD_PARTY_LICENSES" / "worse_query-GPL-3.0.txt"
 root_lic = ROOT / "LICENSE"
 check(lic.is_file() and "GNU GENERAL PUBLIC LICENSE" in lic.read_text(encoding="utf-8", errors="replace"),
-      "GPL-3.0 text present", "GPL license text missing")
+      "GPL-3.0 text present (hotd0g)", "GPL license text missing (hotd0g)")
+check(wq_lic.is_file() and "GNU GENERAL PUBLIC LICENSE" in wq_lic.read_text(encoding="utf-8", errors="replace"),
+      "GPL-3.0 text present (worse_query)", "GPL license text missing (worse_query)")
 check(root_lic.is_file(), "root LICENSE exists", "root LICENSE missing")
 if root_lic.is_file() and lic.is_file():
     check(root_lic.read_bytes() == lic.read_bytes(),
           "root LICENSE matches GPL text", "root LICENSE differs from GPL text")
-check(not (ROOT / "vendor" / "worse_query").exists(),
-      "worse_query fully removed", "vendor/worse_query still present")
 
 
 print("== 6b. Objective-C source integrity ==")
@@ -352,8 +387,8 @@ print("== 7. Objective-C bridging header ==")
 bh = ROOT / "CarCanvas" / "CarCanvas-Bridging-Header.h"
 if check(bh.is_file(), "bridging header exists", "bridging header missing"):
     t = bh.read_text(encoding="utf-8")
-    check("Hotd0gShim.h" in t and "worse_query" not in t and "pathleak" not in t and "CCAppGroup" not in t,
-          "hotd0g exposed, old exploit headers gone", "bridging header incomplete")
+    check("Hotd0gShim.h" in t and "worse_query.h" in t and "CCAppGroup.h" in t,
+          "hotd0g + worse_query headers exposed to Swift", "bridging header incomplete")
 
 
 print()
@@ -361,7 +396,7 @@ print("== 8. Xcode project spec ==")
 spec = ROOT / "project.yml"
 if check(spec.is_file(), "project.yml exists", "project.yml missing"):
     t = spec.read_text(encoding="utf-8")
-    for token in ("name: CarCanvas", "vendor/hotd0g"):
+    for token in ("name: CarCanvas", "vendor/hotd0g", "vendor/worse_query", "CarCanvas.entitlements"):
         check(token in t, "project.yml contains %r" % token,
               "project.yml missing %r" % token)
 
@@ -376,8 +411,9 @@ if check(wl.is_file() and wa.is_file(), "backend whitelist + access wrapper exis
     wa_text = wa.read_text(encoding="utf-8")
     check("allowedContainerPrefixes" in wl_text,
           "static container whitelist defined", "allowedContainerPrefixes missing")
-    check("func withAccess" in wa_text and "hd_grant_path" in wa_text and "worse_query" not in wa_text,
-          "scoped withAccess on hotd0g, no worse_query", "withAccess incomplete")
+    check("func withAccess" in wa_text and "hd_grant_path" in wa_text and "worse_query(" in wa_text
+          and "worse_query_release" in wa_text,
+          "scoped withAccess dispatches both hotd0g and worse_query", "withAccess incomplete")
     check("requireSupported" in wa_text,
           "version gate called before access", "version gate not called")
     check("isAllowedContainer" in wa_text and "isAllowedCacheFile" in wl_text,
@@ -436,10 +472,15 @@ path_fields = [rel(p) for p in ui_files
 check(not path_fields,
       "no arbitrary path input field in UI (%d Swift files scanned)" % len(swift_files),
       "path TextField found: " + ", ".join(path_fields))
-old_exploit = [rel(p) for p in swift_files + objc_files
-               if re.search(r"worse_query(_release)?\s*\(|pathleak\s*\(", p.read_text(encoding="utf-8"))]
-check(not old_exploit, "no worse_query / pathleak call anywhere",
-      "old exploit still called: " + ", ".join(old_exploit))
+wq_callers = [rel(p) for p in swift_files
+              if re.search(r"worse_query(_release)?\s*\(", p.read_text(encoding="utf-8"))]
+unexpected_wq = [r for r in wq_callers if not r.endswith("CacheAccess.swift")]
+check(not unexpected_wq, "worse_query() called only from CacheAccess.swift",
+      "unexpected worse_query() calls: " + ", ".join(unexpected_wq))
+pathleak_callers = [rel(p) for p in swift_files
+                    if re.search(r"pathleak\s*\(", p.read_text(encoding="utf-8"))]
+check(not pathleak_callers, "pathleak not called anywhere",
+      "pathleak still called: " + ", ".join(pathleak_callers))
 
 
 print()

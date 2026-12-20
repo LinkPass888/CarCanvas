@@ -166,3 +166,6 @@
 "TOKEN_IMPORTED" = "Token imported and activated.";
 "TOKEN_INVALID" = "Invalid or expired sandbox token.";
 "TOKEN_CLEARED" = "Imported tokens cleared.";
+"EXPLOIT_SECTION_TITLE" = "Sandbox Exploit";
+"EXPLOIT_FOOTER" = "worse_query requires a provisioning profile that includes an App Group; hotd0g works without one.";
+"EXPLOIT_SUPPORTED_SYSTEMS" = "Supported Systems";

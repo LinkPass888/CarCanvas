@@ -14,6 +14,12 @@ struct SettingsView: View {
     @State private var messageIsError = false
     @State private var tokenPaths: [String] = SandboxTokenStore.activeTokenPaths
     @State private var tokenMessage: String?
+    @State private var backend: ExploitBackend = CacheAccess.backend
+
+    private var availableBackends: [ExploitBackend] {
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        return ExploitBackend.allCases.filter { $0.isSupported(on: version) }
+    }
 
     private var appVersion: String {
         let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-"
@@ -31,6 +37,28 @@ struct SettingsView: View {
                 Text(L("SETTINGS_SECTION_GUIDE"))
             } footer: {
                 Text(L("SETTINGS_GUIDE_SUBTITLE"))
+            }
+
+            Section {
+                Picker(selection: $backend) {
+                    ForEach(availableBackends) { option in
+                        Text(option.title).tag(option)
+                    }
+                } label: {
+                    Label(L("EXPLOIT_SECTION_TITLE"), systemImage: "wrench.and.screwdriver")
+                }
+                .pickerStyle(.segmented)
+                LabeledContent(L("EXPLOIT_SUPPORTED_SYSTEMS"), value: backend.systemRequirement)
+            } header: {
+                Text(L("EXPLOIT_SECTION_TITLE"))
+            } footer: {
+                Text(L("EXPLOIT_FOOTER"))
+            }
+            .onChange(of: backend) { newValue in
+                guard newValue != CacheAccess.backend else { return }
+                CacheAccess.backend = newValue
+                CacheAccess.resetGrantCache()
+                ContainerResolver.invalidateCache()
             }
 
             Section {

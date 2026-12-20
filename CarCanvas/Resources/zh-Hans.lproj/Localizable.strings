@@ -166,3 +166,6 @@
 "TOKEN_IMPORTED" = "Token 已导入并激活。";
 "TOKEN_INVALID" = "Token 无效或已过期。";
 "TOKEN_CLEARED" = "已清除导入的 Token。";
+"EXPLOIT_SECTION_TITLE" = "漏洞利用";
+"EXPLOIT_FOOTER" = "worse_query 需要带 App Group 的描述文件；hotd0g 不需要 App Group。";
+"EXPLOIT_SUPPORTED_SYSTEMS" = "支持系统";

@@ -166,3 +166,6 @@
 "TOKEN_IMPORTED" = "トークンをインポートして有効化しました。";
 "TOKEN_INVALID" = "無効または期限切れのサンドボックストークンです。";
 "TOKEN_CLEARED" = "インポートしたトークンを削除しました。";
+"EXPLOIT_SECTION_TITLE" = "サンドボックスエクスプロイト";
+"EXPLOIT_FOOTER" = "worse_query には App Group を含むプロビジョニングプロファイルが必要です。hotd0g は App Group なしで動作します。";
+"EXPLOIT_SUPPORTED_SYSTEMS" = "対応システム";

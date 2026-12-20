@@ -42,6 +42,7 @@ Alternatively, download `CarCanvas-v*-unsigned.ipa` from [Releases](https://gith
 ## Known limitations
 
 - **Signing Bundle ID (blobswap).** If your certificate has a single explicit App ID, or connections fail alongside other hotd0g tools, activate once with [YangJiiii/blobswap](https://github.com/YangJiiii/blobswap) (the hotd0g activation helper), then paste the token in Settings → Sandbox Token (blobswap). CarCanvas then runs with any Bundle ID.
+- **Sandbox exploit switch.** Settings can switch between worse_query (default) and hotd0g: worse_query requires a provisioning profile with an App Group; hotd0g works without one.
 
 ## Backup and maintenance
 

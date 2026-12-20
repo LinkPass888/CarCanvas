@@ -39,6 +39,9 @@ targets:
           - "Info.plist"
           - "CarCanvas.entitlements"
           - "CarCanvas-Bridging-Header.h"
+      - path: vendor/worse_query
+        excludes:
+          - "NOTICE.md"
       - path: vendor/hotd0g
         excludes:
           - "NOTICE.md"
@@ -51,8 +54,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.carcanvas.wq
         INFOPLIST_FILE: CarCanvas/Info.plist
         GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: CarCanvas/CarCanvas.entitlements
         SWIFT_OBJC_BRIDGING_HEADER: CarCanvas/CarCanvas-Bridging-Header.h
-        HEADER_SEARCH_PATHS: "$(SRCROOT)/vendor/hotd0g $(SRCROOT)/CarCanvas/Features/Backend"
+        HEADER_SEARCH_PATHS: "$(SRCROOT)/vendor/worse_query $(SRCROOT)/vendor/hotd0g $(SRCROOT)/CarCanvas/Features/Backend"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CURRENT_PROJECT_VERSION: "11"
         MARKETING_VERSION: "3.0.3"

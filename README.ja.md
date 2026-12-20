@@ -42,6 +42,7 @@ https://linkpass888.github.io/Sideload/source.json
 ## 既知の制限
 
 - **署名 Bundle ID（blobswap）。** 証明書に単一の明示的 App ID しかない場合や、他の hotd0g ツールと共存して接続に失敗する場合は、[YangJiiii/blobswap](https://github.com/YangJiiii/blobswap)（hotd0g 有効化ヘルパー）で一度有効化し、「設定 → サンドボックス Token（blobswap）」に Token を貼り付けてください。以降は任意の Bundle ID で動作します。
+- **サンドボックスエクスプロイトの切替。** 設定で worse_query（デフォルト）と hotd0g を切り替えられます。worse_query には App Group を含むプロビジョニングプロファイルが必要で、hotd0g は不要です。
 
 ## バックアップとメンテナンス
 

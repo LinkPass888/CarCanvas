@@ -42,6 +42,7 @@ https://linkpass888.github.io/Sideload/source.json
 ## 已知限制
 
 - **签名 Bundle ID（blobswap）。** 如果签名证书只有一个显式 App ID，或者与其他 hotd0g 工具共存时遇到连接错误，可先用 [YangJiiii/blobswap](https://github.com/YangJiiii/blobswap)（hotd0g 激活助手）激活一次，再在「设置 → 沙盒 Token（blobswap）」粘贴 Token，之后可用任意 Bundle ID 运行。
+- **漏洞利用切换。** 设置里可在 worse_query（默认）和 hotd0g 之间切换：worse_query 需要带 App Group 的描述文件，hotd0g 不需要。
 
 ## 备份与维护
 
