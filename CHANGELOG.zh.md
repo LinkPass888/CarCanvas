@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md) · **简体中文** · [日本語](CHANGELOG.ja.md)
 
+## 3.0.4 — build 12
+
+### 新增
+- **漏洞利用切换。** 设置里可选 worse_query（默认，支持 iOS/iPadOS 26.0–27.2.1）或 hotd0g（15.0–27.3）。
+
 ## 3.0.3 — build 11
 
 ### 修复

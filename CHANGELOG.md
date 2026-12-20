@@ -2,6 +2,11 @@
 
 **English** · [简体中文](CHANGELOG.zh.md) · [日本語](CHANGELOG.ja.md)
 
+## 3.0.4 — build 12
+
+### Added
+- **Exploit switch.** Settings now offers worse_query (default, iOS/iPadOS 26.0–27.2.1) or hotd0g (15.0–27.3).
+
 ## 3.0.3 — build 11
 
 ### Fixed

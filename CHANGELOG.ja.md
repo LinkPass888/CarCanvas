@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md) · [简体中文](CHANGELOG.zh.md) · **日本語**
 
+## 3.0.4 — build 12
+
+### 追加
+- **脆弱性の切り替え。** 設定で worse_query（デフォルト、iOS/iPadOS 26.0–27.2.1）または hotd0g（15.0–27.3）を選べます。
+
 ## 3.0.3 — build 11
 
 ### 修正
