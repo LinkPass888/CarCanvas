@@ -18,16 +18,11 @@ final class CacheAccess {
 
     static let backendDefaultsKey = "CarCanvas.exploitBackend"
 
-    /// Selected sandbox escape. Defaults to worse_query; on a system where
-    /// that escape cannot run, falls back to the one that can (hotd0g).
+    /// Selected sandbox escape. Defaults to worse_query; the user's pick is
+    /// honored as-is, without filtering by system version.
     static var backend: ExploitBackend {
         get {
-            let raw = UserDefaults.standard.string(forKey: backendDefaultsKey) ?? ""
-            let version = ProcessInfo.processInfo.operatingSystemVersion
-            if let stored = ExploitBackend(rawValue: raw), stored.isSupported(on: version) {
-                return stored
-            }
-            return ExploitBackend.allCases.first(where: { $0.isSupported(on: version) }) ?? .worseQuery
+            ExploitBackend(rawValue: UserDefaults.standard.string(forKey: backendDefaultsKey) ?? "") ?? .worseQuery
         }
         set {
             UserDefaults.standard.set(newValue.rawValue, forKey: backendDefaultsKey)

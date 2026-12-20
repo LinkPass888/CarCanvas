@@ -7,7 +7,7 @@
 "BROWSER_DELETE_MESSAGE" = "“%@”及其内容将被永久删除。";
 "BROWSER_DELETE_TITLE" = "删除此项目？";
 "BROWSER_DUPLICATE" = "制作副本";
-"BROWSER_EMPTY" = "无法解析任何应用容器。\n请按应用名称或 Bundle ID 搜索，或点按“重试”。";
+"BROWSER_EMPTY" = "无法解析任何应用容器。\n请按应用名称或 Bundle ID 搜索，或点按“刷新”。";
 "BROWSER_EMPTY_FOLDER" = "此文件夹为空。";
 "BROWSER_ERROR_CREATE" = "无法创建该项目。";
 "BROWSER_ERROR_DELETE" = "无法删除该项目。";
@@ -35,7 +35,7 @@
 "BROWSER_RENAME" = "重命名";
 "BROWSER_REPLACE_DONE_MESSAGE" = "%@ 已替换。";
 "BROWSER_REPLACE_DONE_TITLE" = "文件已替换";
-"BROWSER_RETRY" = "重试";
+"BROWSER_RETRY" = "刷新";
 "BROWSER_SEARCH" = "搜索应用或 Bundle ID";
 "BROWSER_SEARCHING" = "正在搜索…";
 "BROWSER_SEARCH_APPS_EMPTY" = "请尝试其他应用名称或 Bundle ID，例如 com.apple.CarPlayWallpaper。";
@@ -45,7 +45,7 @@
 "BROWSER_SHARE" = "分享";
 "BROWSER_TITLE" = "壁纸";
 "BROWSER_REPLACE" = "替换";
-"BROWSER_WALLPAPER_CACHE_EMPTY" = "暂无 CarPlay 壁纸缓存文件。\n请在 CarPlay 设置 → 壁纸中将 6 张带图案壁纸各选一次，再点按“重试”。";
+"BROWSER_WALLPAPER_CACHE_EMPTY" = "暂无 CarPlay 壁纸缓存文件。\n请在 CarPlay 设置 → 壁纸中将 6 张带图案壁纸各选一次，再点按“刷新”。";
 "BROWSER_WORKSPACE" = "工作区";
 "BROWSER_WORKSPACE_NAME" = "CarCanvas";
 "BROWSER_WORKSPACE_SUBTITLE" = "可在“我的 iPhone”中访问的文件";
@@ -60,8 +60,8 @@
 "GUIDE_HEADER" = "CarPlay / 设置";
 "GUIDE_STEP1_BODY" = "在 CarPlay 设置 → 壁纸中选择图案壁纸，生成缓存。不锁定只能缓存 6 个壁纸文件，每锁定一个可以多存一个，最多 12 个全部存入；最多只能解锁 6 个，多了会被系统清除。";
 "GUIDE_STEP1_TITLE" = "1. 准备缓存";
-"GUIDE_STEP2_BODY" = "打开 CarCanvas 的 CarPlay 页，点“重试”。";
-"GUIDE_STEP2_TITLE" = "2. 回到 CarCanvas 重试";
+"GUIDE_STEP2_BODY" = "打开 CarCanvas 的壁纸页，点右上角“刷新”。";
+"GUIDE_STEP2_TITLE" = "2. 回到 CarCanvas 刷新";
 "GUIDE_STEP3_BODY" = "点目标文件的预览选择照片。每个文件单独修改，先在本地暂存。";
 "GUIDE_STEP3_TITLE" = "3. 选择照片";
 "GUIDE_STEP4_BODY" = "点“应用”，写入待处理修改。";
@@ -87,7 +87,7 @@
 "SETTINGS_SECTION_DEVELOPER" = "开发者";
 "SETTINGS_SECTION_GUIDE" = "指南";
 "SETTINGS_TITLE" = "设置";
-"WALLPAPER_CACHE_NOT_FOUND" = "未找到 CarPlayWallpaper 容器 / 壁纸缓存。\n请先打开一次 CarPlay，然后在 CarCanvas 中重试。";
+"WALLPAPER_CACHE_NOT_FOUND" = "未找到 CarPlayWallpaper 容器 / 壁纸缓存。\n请先打开一次 CarPlay，然后在 CarCanvas 中刷新。";
 "WALLPAPER_CLEAR" = "清除缓存及全部备份";
 "WALLPAPER_CLEAR_CONFIRM_MESSAGE" = "要删除 CarPlay 壁纸缓存和本地全部备份吗？原件、旧副本和备份索引会被永久删除。待应用的照片／恢复以及已应用状态也会清空。\n\n旧版本地导出文件和历史记录会保留。清理完成后会提示是否注销。";
 "WALLPAPER_CLEAR_CONFIRM_TITLE" = "清除 CarPlay 壁纸缓存？";

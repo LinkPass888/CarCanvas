@@ -16,11 +16,6 @@ struct SettingsView: View {
     @State private var tokenMessage: String?
     @State private var backend: ExploitBackend = CacheAccess.backend
 
-    private var availableBackends: [ExploitBackend] {
-        let version = ProcessInfo.processInfo.operatingSystemVersion
-        return ExploitBackend.allCases.filter { $0.isSupported(on: version) }
-    }
-
     private var appVersion: String {
         let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-"
@@ -41,7 +36,7 @@ struct SettingsView: View {
 
             Section {
                 Picker(selection: $backend) {
-                    ForEach(availableBackends) { option in
+                    ForEach(ExploitBackend.allCases) { option in
                         Text(option.title).tag(option)
                     }
                 } label: {
@@ -61,29 +56,31 @@ struct SettingsView: View {
                 ContainerResolver.invalidateCache()
             }
 
-            Section {
-                Button { pasteToken() } label: {
-                    Label(L("TOKEN_PASTE"), systemImage: "doc.on.clipboard")
-                }
-                if !tokenPaths.isEmpty {
-                    Button(role: .destructive) {
-                        SandboxTokenStore.clearImportedTokens()
-                        tokenPaths = []
-                        tokenMessage = L("TOKEN_CLEARED")
-                    } label: {
-                        Label(L("TOKEN_CLEAR"), systemImage: "trash")
+            if backend == .hotd0g {
+                Section {
+                    Button { pasteToken() } label: {
+                        Label(L("TOKEN_PASTE"), systemImage: "doc.on.clipboard")
                     }
+                    if !tokenPaths.isEmpty {
+                        Button(role: .destructive) {
+                            SandboxTokenStore.clearImportedTokens()
+                            tokenPaths = []
+                            tokenMessage = L("TOKEN_CLEARED")
+                        } label: {
+                            Label(L("TOKEN_CLEAR"), systemImage: "trash")
+                        }
+                    }
+                } header: {
+                    Text(L("TOKEN_SECTION_TITLE"))
+                } footer: {
+                    Text(L("TOKEN_FOOTER"))
                 }
-            } header: {
-                Text(L("TOKEN_SECTION_TITLE"))
-            } footer: {
-                Text(L("TOKEN_FOOTER"))
-            }
 
-            if !tokenPaths.isEmpty {
-                Section(L("TOKEN_ACTIVE")) {
-                    ForEach(tokenPaths, id: \.self) { p in
-                        Text(p).font(.caption.monospaced()).foregroundStyle(.secondary)
+                if !tokenPaths.isEmpty {
+                    Section(L("TOKEN_ACTIVE")) {
+                        ForEach(tokenPaths, id: \.self) { p in
+                            Text(p).font(.caption.monospaced()).foregroundStyle(.secondary)
+                        }
                     }
                 }
             }

@@ -7,7 +7,7 @@
 "BROWSER_DELETE_MESSAGE" = "“%@” and its contents will be permanently deleted.";
 "BROWSER_DELETE_TITLE" = "Delete this item?";
 "BROWSER_DUPLICATE" = "Duplicate";
-"BROWSER_EMPTY" = "No application bundles could be resolved.\nSearch by app name or bundle ID, or tap Retry.";
+"BROWSER_EMPTY" = "No application bundles could be resolved.\nSearch by app name or bundle ID, or tap Refresh.";
 "BROWSER_EMPTY_FOLDER" = "This folder is empty.";
 "BROWSER_ERROR_CREATE" = "The item could not be created.";
 "BROWSER_ERROR_DELETE" = "The item could not be deleted.";
@@ -35,7 +35,7 @@
 "BROWSER_RENAME" = "Rename";
 "BROWSER_REPLACE_DONE_MESSAGE" = "%@ was replaced.";
 "BROWSER_REPLACE_DONE_TITLE" = "File Replaced";
-"BROWSER_RETRY" = "Retry";
+"BROWSER_RETRY" = "Refresh";
 "BROWSER_SEARCH" = "Search apps or bundle ID";
 "BROWSER_SEARCHING" = "Searching…";
 "BROWSER_SEARCH_APPS_EMPTY" = "Try a different app name or bundle identifier, such as com.apple.CarPlayWallpaper.";
@@ -45,7 +45,7 @@
 "BROWSER_SHARE" = "Share";
 "BROWSER_TITLE" = "Wallpapers";
 "BROWSER_REPLACE" = "Replace";
-"BROWSER_WALLPAPER_CACHE_EMPTY" = "No CarPlay wallpaper cache files.\nSelect each of the six patterned wallpapers in CarPlay Settings → Wallpaper, then tap Retry.";
+"BROWSER_WALLPAPER_CACHE_EMPTY" = "No CarPlay wallpaper cache files.\nSelect each of the six patterned wallpapers in CarPlay Settings → Wallpaper, then tap Refresh.";
 "BROWSER_WORKSPACE" = "Workspace";
 "BROWSER_WORKSPACE_NAME" = "CarCanvas";
 "BROWSER_WORKSPACE_SUBTITLE" = "Files available in On My iPhone";
@@ -60,8 +60,8 @@
 "GUIDE_HEADER" = "CarPlay / Settings";
 "GUIDE_STEP1_BODY" = "Select a patterned wallpaper in CarPlay Settings → Wallpaper to generate the cache. Without locking, only 6 wallpaper files are cached; each locked file lets you keep one more, up to all 12. At most 6 can stay unlocked; any more are cleared by the system.";
 "GUIDE_STEP1_TITLE" = "1. Prepare the cache";
-"GUIDE_STEP2_BODY" = "Open CarCanvas’s CarPlay tab and tap Retry.";
-"GUIDE_STEP2_TITLE" = "2. Retry in CarCanvas";
+"GUIDE_STEP2_BODY" = "Open the Wallpapers tab in CarCanvas and tap Refresh at the top right.";
+"GUIDE_STEP2_TITLE" = "2. Refresh in CarCanvas";
 "GUIDE_STEP3_BODY" = "Tap the target file’s preview and choose a photo. Each file is edited independently; changes are staged locally.";
 "GUIDE_STEP3_TITLE" = "3. Pick a photo";
 "GUIDE_STEP4_BODY" = "Tap Apply to write the pending changes.";
@@ -87,7 +87,7 @@
 "SETTINGS_SECTION_DEVELOPER" = "Developer";
 "SETTINGS_SECTION_GUIDE" = "Guide";
 "SETTINGS_TITLE" = "Settings";
-"WALLPAPER_CACHE_NOT_FOUND" = "CarPlayWallpaper container / wallpaper cache not found.\nOpen CarPlay once, then retry in CarCanvas.";
+"WALLPAPER_CACHE_NOT_FOUND" = "CarPlayWallpaper container / wallpaper cache not found.\nOpen CarPlay once, then refresh in CarCanvas.";
 "WALLPAPER_CLEAR" = "Clear Cache and All Backups";
 "WALLPAPER_CLEAR_CONFIRM_MESSAGE" = "Delete the CarPlay wallpaper cache and ALL local backups? Original and legacy backups and their index will be permanently lost. Pending photos/restores and applied status will also be cleared.\n\nOlder local exports and history are kept. You will be asked whether to respring after clearing.";
 "WALLPAPER_CLEAR_CONFIRM_TITLE" = "Clear CarPlay wallpaper cache?";

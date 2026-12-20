@@ -7,7 +7,7 @@
 "BROWSER_DELETE_MESSAGE" = "「%@」とその中身は完全に削除されます。";
 "BROWSER_DELETE_TITLE" = "この項目を削除しますか？";
 "BROWSER_DUPLICATE" = "複製";
-"BROWSER_EMPTY" = "アプリのコンテナを取得できませんでした。\nアプリ名や bundle ID で検索するか、再試行してください。";
+"BROWSER_EMPTY" = "アプリのコンテナを取得できませんでした。\nアプリ名や bundle ID で検索するか、「更新」をタップしてください。";
 "BROWSER_EMPTY_FOLDER" = "このフォルダは空です。";
 "BROWSER_ERROR_CREATE" = "作成できませんでした。";
 "BROWSER_ERROR_DELETE" = "削除できませんでした。";
@@ -35,7 +35,7 @@
 "BROWSER_RENAME" = "名前を変更";
 "BROWSER_REPLACE_DONE_MESSAGE" = "%@ を置き換えました。";
 "BROWSER_REPLACE_DONE_TITLE" = "置き換えました";
-"BROWSER_RETRY" = "再試行";
+"BROWSER_RETRY" = "更新";
 "BROWSER_SEARCH" = "アプリ名または bundle ID";
 "BROWSER_SEARCHING" = "検索中…";
 "BROWSER_SEARCH_APPS_EMPTY" = "別のアプリ名、または com.apple.CarPlayWallpaper のような bundle ID を試してください。";
@@ -45,7 +45,7 @@
 "BROWSER_SHARE" = "共有";
 "BROWSER_TITLE" = "壁紙";
 "BROWSER_REPLACE" = "置き換え";
-"BROWSER_WALLPAPER_CACHE_EMPTY" = "CarPlay 壁紙のキャッシュはありません。\nCarPlay 設定 → 壁紙で模様付き壁紙 6 枚を一度ずつ選び、「再試行」をタップしてください。";
+"BROWSER_WALLPAPER_CACHE_EMPTY" = "CarPlay 壁紙のキャッシュはありません。\nCarPlay 設定 → 壁紙で模様付き壁紙 6 枚を一度ずつ選び、「更新」をタップしてください。";
 "BROWSER_WORKSPACE" = "ワークスペース";
 "BROWSER_WORKSPACE_NAME" = "CarCanvas";
 "BROWSER_WORKSPACE_SUBTITLE" = "「このiPhone内」で利用できるファイル";
@@ -60,8 +60,8 @@
 "GUIDE_HEADER" = "CarPlay / 設定";
 "GUIDE_STEP1_BODY" = "CarPlay の設定 → 壁紙で模様付き壁紙を選ぶとキャッシュが生成されます。ロックしない場合、キャッシュできる壁紙ファイルは6つまでです。1つロックするごとに、もう1つ多く保存でき、最大12個すべて保存できます。ロック解除できるのは最大6つまでで、それ以上はシステムに削除されます。";
 "GUIDE_STEP1_TITLE" = "1. キャッシュを準備";
-"GUIDE_STEP2_BODY" = "CarCanvas の CarPlay タブで「再試行」をタップします。";
-"GUIDE_STEP2_TITLE" = "2. CarCanvas で再試行";
+"GUIDE_STEP2_BODY" = "CarCanvas の壁紙タブで右上の「更新」をタップします。";
+"GUIDE_STEP2_TITLE" = "2. CarCanvas で更新";
 "GUIDE_STEP3_BODY" = "対象ファイルのプレビューから写真を選びます。ファイルごとに変更し、アプリ内に一時保存します。";
 "GUIDE_STEP3_TITLE" = "3. 写真を選択";
 "GUIDE_STEP4_BODY" = "「適用」をタップして保留中の変更を書き込みます。";
@@ -87,7 +87,7 @@
 "SETTINGS_SECTION_DEVELOPER" = "開発者";
 "SETTINGS_SECTION_GUIDE" = "ガイド";
 "SETTINGS_TITLE" = "設定";
-"WALLPAPER_CACHE_NOT_FOUND" = "CarPlayWallpaper のコンテナ／壁紙キャッシュが見つかりません。\n一度 CarPlay を開いてから、CarCanvas で再試行してください。";
+"WALLPAPER_CACHE_NOT_FOUND" = "CarPlayWallpaper のコンテナ／壁紙キャッシュが見つかりません。\n一度 CarPlay を開いてから、CarCanvas で「更新」をタップしてください。";
 "WALLPAPER_CLEAR" = "キャッシュと全バックアップを削除";
 "WALLPAPER_CLEAR_CONFIRM_MESSAGE" = "CarPlay 壁紙キャッシュと全ローカルバックアップを削除しますか？原本、旧コピーと索引は完全に削除されます。保留中の写真／復元と適用済みの状態も消去します。\n\n以前のローカル書き出しと履歴は残ります。削除後にリスプリングするかどうかを確認します。";
 "WALLPAPER_CLEAR_CONFIRM_TITLE" = "CarPlay 壁紙キャッシュを削除しますか？";
