@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/LinkPass888/CarCanvas/stargazers"><img src="https://img.shields.io/github/stars/LinkPass888/CarCanvas?label=stars&color=2090E0" alt="Stars"></a>
-  <img src="https://img.shields.io/badge/iOS-16.0%20%E2%80%93%2027.3%20RC-30A0E0" alt="iOS 16.0 – 27.3 RC">
+  <img src="https://img.shields.io/badge/iOS-16.0%20%E2%80%93%2027.4%20Beta%201-30A0E0" alt="iOS 16.0 – 27.4 Beta 1">
   <a href="https://github.com/LinkPass888/CarCanvas/releases"><img src="https://img.shields.io/github/v/release/LinkPass888/CarCanvas?label=release&color=102040" alt="Release"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/github/license/LinkPass888/CarCanvas?label=license&color=405060" alt="License"></a>
 </p>
@@ -22,7 +22,7 @@
 
 ## 📋 動作要件
 
-- iOS **16.0–27.3 RC**。それ以降のバージョンもブロックされません。
+- iOS **16.0–27.4 Beta 1**。それ以降のバージョンもブロックされません。
 
 ## 📥 インストール
 
